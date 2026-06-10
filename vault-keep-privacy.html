@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy – VaultKeep</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-900: #1F4D3F;
+      --green-700: #2D6A56;
+      --green-100: #E8F5F0;
+      --cream:     #FAF7F0;
+      --ink:       #1A1A1A;
+      --ink-muted: #555;
+      --border:    #D9E8E2;
+      --danger:    #C0392B;
+      --radius:    14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   "Helvetica Neue", Arial, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--green-900);
+      color: #fff;
+      padding: 56px 24px 48px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.20);
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+    header p.subtitle {
+      font-size: 15px;
+      opacity: 0.75;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ── Effective date bar ── */
+    .meta-bar {
+      background: var(--green-100);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* ── TL;DR card ── */
+    .tldr {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin: 36px 0 8px;
+    }
+    .tldr h2 {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--green-700);
+      margin-bottom: 16px;
+    }
+    .tldr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .tldr-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .tldr-item .icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .tldr-item.yes .icon { background: #E6F4EE; }
+    .tldr-item.no  .icon { background: #FDECEA; }
+    .tldr-item .text { font-size: 13.5px; line-height: 1.45; }
+    .tldr-item .text strong { display: block; font-weight: 600; }
+
+    /* ── Sections ── */
+    main { padding: 12px 0 80px; }
+
+    section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 18px;
+    }
+
+    section h2 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--green-900);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section p { margin-bottom: 14px; color: var(--ink-muted); }
+    section p:last-child { margin-bottom: 0; }
+
+    section ul, section ol {
+      padding-left: 20px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+    section ul li, section ol li { margin-bottom: 8px; }
+
+    .highlight-box {
+      background: var(--green-100);
+      border-left: 4px solid var(--green-700);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 18px 0;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
+    .warning-box {
+      background: #FFF8F8;
+      border-left: 4px solid var(--danger);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 18px 0;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
+    /* ── Data table ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 18px 0;
+    }
+    .data-table th {
+      background: var(--green-100);
+      color: var(--green-900);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      vertical-align: top;
+    }
+    .data-table tr:nth-child(even) td { background: #FAFAFA; }
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .pill.yes  { background: #E6F4EE; color: #1F7A4D; }
+    .pill.no   { background: #FDECEA; color: #C0392B; }
+    .pill.anon { background: #EEF2FF; color: #3730A3; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--green-700); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 540px) {
+      section { padding: 22px 18px; }
+      .tldr   { padding: 22px 18px; }
+      .data-table { font-size: 13px; }
+      .data-table th, .data-table td { padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ────────────────────────────────────────────────────────────── -->
+<header>
+  <div class="badge">🔒 Privacy Policy</div>
+  <h1>VaultKeep Privacy Policy</h1>
+  <p class="subtitle">Your documents stay on your device. Always.</p>
+</header>
+
+<div class="meta-bar">
+  <div class="container">
+    Effective date: <strong>June 1, 2025</strong> &nbsp;·&nbsp; Last updated: <strong>June 1, 2025</strong>
+  </div>
+</div>
+
+<!-- ── Main content ───────────────────────────────────────────────────────── -->
+<main>
+  <div class="container">
+
+    <!-- TL;DR -->
+    <div class="tldr">
+      <h2>The short version</h2>
+      <div class="tldr-grid">
+        <div class="tldr-item yes">
+          <div class="icon">🔐</div>
+          <div class="text">
+            <strong>Encrypted on-device</strong>
+            AES-256. Only your device holds the key.
+          </div>
+        </div>
+        <div class="tldr-item yes">
+          <div class="icon">📵</div>
+          <div class="text">
+            <strong>No account needed</strong>
+            No email, password, or phone number.
+          </div>
+        </div>
+        <div class="tldr-item yes">
+          <div class="icon">📊</div>
+          <div class="text">
+            <strong>Anonymous analytics only</strong>
+            Feature usage counters — no document data.
+          </div>
+        </div>
+        <div class="tldr-item no">
+          <div class="icon">🚫</div>
+          <div class="text">
+            <strong>Zero document data to servers</strong>
+            We never receive, store, or transmit your documents.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Who we are -->
+    <section id="who">
+      <h2>1. Who We Are</h2>
+      <p>
+        VaultKeep is a personal document vault application that stores, encrypts,
+        and organizes your family's important documents entirely on your device.
+        It is developed and maintained by the VaultKeep team (<strong>"we"</strong>,
+        <strong>"our"</strong>, or <strong>"us"</strong>).
+      </p>
+      <p>
+        This Privacy Policy explains what information we collect when you use
+        VaultKeep, why we collect it, and how we handle it. By installing or
+        using VaultKeep you agree to this policy.
+      </p>
+    </section>
+
+    <!-- 2. Data we collect -->
+    <section id="data">
+      <h2>2. What Data We Collect</h2>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Data type</th>
+            <th>Collected?</th>
+            <th>Where it goes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Your documents, photos &amp; images</td>
+            <td><span class="pill no">Never sent off-device</span></td>
+            <td>Stays encrypted on your device only</td>
+          </tr>
+          <tr>
+            <td>Document names, dates, notes</td>
+            <td><span class="pill no">Never sent off-device</span></td>
+            <td>Stays encrypted on your device only</td>
+          </tr>
+          <tr>
+            <td>Biometric / PIN credentials</td>
+            <td><span class="pill no">Never sent off-device</span></td>
+            <td>Handled by the OS Keychain / Keystore</td>
+          </tr>
+          <tr>
+            <td>App feature usage (e.g. "document added")</td>
+            <td><span class="pill anon">Anonymous only</span></td>
+            <td>Firebase Analytics — no PII, no document content</td>
+          </tr>
+          <tr>
+            <td>Name, email, or any personal identifier</td>
+            <td><span class="pill no">Not collected</span></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Location</td>
+            <td><span class="pill no">Not collected</span></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Contacts, microphone, camera roll</td>
+            <td><span class="pill no">Not accessed</span></td>
+            <td>Camera &amp; photo library used only when you pick an image</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="highlight-box">
+        <strong>What "anonymous analytics" means:</strong> We receive aggregate
+        counters such as "X users added a document today." We never receive which
+        document, what it contains, or any information that could identify you.
+        The analytics SDK assigns a random device identifier that is not linked
+        to your name, email, or any other personal data.
+      </div>
+    </section>
+
+    <!-- 3. How we use data -->
+    <section id="use">
+      <h2>3. How We Use the Data We Collect</h2>
+      <p>The anonymous analytics data is used solely to:</p>
+      <ul>
+        <li>Understand which features are useful so we can improve them.</li>
+        <li>Make informed decisions about future development priorities.</li>
+      </ul>
+      <p>
+        We do not use this data for advertising, profiling, or sale to third parties.
+      </p>
+    </section>
+
+    <!-- 4. Encryption & local storage -->
+    <section id="encryption">
+      <h2>4. Encryption &amp; Local Storage</h2>
+      <p>
+        Every document, image, and piece of metadata you store in VaultKeep is
+        encrypted with <strong>AES-256-GCM</strong> before being written to disk.
+        The encryption key is generated on your device, stored in the platform
+        Keychain (iOS) or Keystore (Android), and is never transmitted anywhere.
+      </p>
+      <p>
+        VaultKeep operates in a <strong>local-first, offline-by-default</strong>
+        model. There is no backend server that receives or stores your data.
+        The app functions fully without an internet connection.
+      </p>
+      <div class="highlight-box">
+        Because we never hold your encryption key, we cannot decrypt or recover
+        your data even if legally compelled. There is no "forgot password" reset
+        via a server — your device is the only key.
+      </div>
+    </section>
+
+    <!-- 5. Third-party services -->
+    <section id="third-party">
+      <h2>5. Third-Party Services</h2>
+      <p>VaultKeep uses the following third-party SDK:</p>
+      <ul>
+        <li>
+          <strong>Firebase Analytics (Google LLC)</strong> — collects anonymous,
+          aggregated usage events. No document content or personally identifiable
+          information is included in these events.
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">
+            Google Privacy Policy ↗
+          </a>
+        </li>
+      </ul>
+      <p>
+        This service operates under Google's privacy framework. You can review
+        Google's data processing terms at
+        <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">
+          firebase.google.com/support/privacy ↗
+        </a>.
+      </p>
+    </section>
+
+    <!-- 6. Data retention & deletion -->
+    <section id="deletion">
+      <h2>6. Data Retention &amp; Deletion</h2>
+      <p>
+        <strong>Your documents:</strong> Stored only on your device. To delete
+        them, use the <em>Erase All Data</em> option in Settings, or simply
+        delete the app. VaultKeep has no copy of your data to delete from a server.
+      </p>
+      <p>
+        <strong>Analytics data:</strong> Anonymous aggregate data retained by
+        Firebase Analytics for up to 14 months in accordance with Google's
+        standard retention policy, after which it is automatically deleted.
+      </p>
+    </section>
+
+    <!-- 7. Children -->
+    <section id="children">
+      <h2>7. Children's Privacy</h2>
+      <p>
+        VaultKeep is not directed at children under 13 (or the applicable minimum
+        age in your jurisdiction). We do not knowingly collect personal data from
+        children. If you believe a child has provided personal information through
+        the app, please contact us so we can take appropriate action.
+      </p>
+    </section>
+
+    <!-- 8. Your rights -->
+    <section id="rights">
+      <h2>8. Your Rights</h2>
+      <p>
+        Depending on your jurisdiction you may have rights to access, correct,
+        or delete personal data held about you. Because VaultKeep collects only
+        anonymous analytics, there is typically no personal data held by us that
+        can be attributed to you individually.
+      </p>
+      <p>
+        If you wish to opt out of analytics collection, you can disable it in
+        your device's app settings or contact us and we will guide you through
+        the available options.
+      </p>
+    </section>
+
+    <!-- 9. Security -->
+    <section id="security">
+      <h2>9. Security</h2>
+      <p>
+        We take reasonable technical and organizational measures to protect the
+        anonymous data that passes through third-party services. However, no
+        system is 100% secure. The primary protection for your documents is
+        on-device AES-256 encryption — the layer we fully control and that
+        requires no trust in our servers.
+      </p>
+    </section>
+
+    <!-- 10. Changes -->
+    <section id="changes">
+      <h2>10. Changes to This Policy</h2>
+      <p>
+        We may update this policy to reflect changes in the app or legal
+        requirements. When we do, we will update the <em>Last updated</em> date
+        at the top of this page. Material changes will be announced through an
+        in-app notice.
+      </p>
+      <div class="warning-box">
+        We will never change this policy in a way that introduces server-side
+        collection of your document content without prominent disclosure and
+        your explicit consent.
+      </div>
+    </section>
+
+    <!-- 11. Contact -->
+    <section id="contact">
+      <h2>11. Contact Us</h2>
+      <p>
+        If you have any questions, concerns, or requests regarding this Privacy
+        Policy, please reach out:
+      </p>
+      <ul>
+        <li><strong>App:</strong> VaultKeep</li>
+        <li><strong>Email:</strong> <a href="mailto:cc.mystery.198@gmail.com">cc.mystery.198@gmail.com</a></li>
+      </ul>
+      <p>
+        We aim to respond within 5 business days.
+      </p>
+    </section>
+
+  </div><!-- /container -->
+</main>
+
+<!-- ── Footer ────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <p>© 2025 VaultKeep. All rights reserved.</p>
+    <p style="margin-top:6px;">
+      This policy is available at a permanent URL for use in App Store &amp;
+      Google Play listings.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

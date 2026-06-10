@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Implementing Flutter Base - Part 2: Overall Architecture</title>
+    <meta
+      name="description"
+      content="Solving the problem: How to implement a Base Flutter using which architecture, how to organize the code, and how to manage state effectively."
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-2-overall-architecture.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-2-overall-architecture.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-2-kien-truc-tong-the.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Base</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-1-why.html"
+              >Part 1: Why?</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-2-overall-architecture.html"
+              >Part 2: Overall Architecture</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-3-details-data-layer.html"
+              >Part 3: Details - Data Layer</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-4-details-domain-layer.html"
+              >Part 4: Details - Domain Layer</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-5-presentation-layer.html"
+              >Part 5: Presentation Layer</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-6-extensions.html"
+              >Part 6: Extensions</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Implementing Flutter Base - Part 2: Overall Architecture</h1>
+        <img
+          src="../../../pictures/blog/flutter_base/flutter_base2.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">
+          I. Solving the overall architecture problem.
+        </h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Continuing from the context part, now we delve into more details in
+          the process of building the Flutter base.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>First, we need to address the two most important questions:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            How to implement the Flutter base using which architecture, and how
+            to organize the code?
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>How to manage state effectively?</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Do you wonder why I believe these are the top two issues that need to
+          be understood and resolved first? In our company, there are many
+          mobile app projects running simultaneously, and cross-team support is
+          common. Most team members are new to Flutter. Therefore, making a
+          decision about the overall architecture is extremely important. This
+          will provide a shared vision and goal, allowing us to support each
+          other as effectively as possible. Projects with a good architecture
+          are also easier to maintain and troubleshoot.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Without further ado, let's dive into the details of the answers to the
+          two questions:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Architecture: It's Clean Architecture, organizing the code with a
+            Layer-first approach combined with Feature-first.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>State Management: Using Bloc Cubit.</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          1. Architecture following Clean Architecture.
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Once again, the familiar name Clean Architecture, a name that many in
+          the IT industry have heard of. Along with it comes a lot of
+          discussions: whether it's overly complex, whether it might not be
+          necessary, everyone applying it differently, and so on. But surely
+          those who have heard these discussions cannot deny the outstanding
+          advantages it offers us: ease of maintenance, scalability, extremely
+          effective layer separation, easy unit testing, and more.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2. State management with Bloc Cubit.</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          There are countless approaches to state management, and I chose Bloc
+          and implemented the Bloc pattern from the early days of my
+          exploration. The reason for this choice is that back when I was
+          learning, I found that Bloc was excellent at separating business logic
+          from the UI. This is something I highly value, as it's a practice I
+          also emphasized when working with native platforms.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          3. Combining Feature-first with Layer-first to optimize code
+          organization.
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          And when implementing them, to organize the source code, I combine
+          both Layer-first and Feature-first ???
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh4.googleusercontent.com/-R7GpYWi-_JzFD1M7x4lYySg2oAc5HzYMXPsPCocANVuHs1HW9PFHOZ0hEgaQ8-DA0XJCGXPZxoO5y3R82VYeBmsYTsCiEIlinTRKWulEdSzcLWiNzVrz90nZhw877mzyOuGgRDkIhAMQa6QOiaollg"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Wait, what? Why combine both feature-first and layer-first?</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          If organized by feature-first: it's easy to manage each specific
+          feature, but as a result, the code organization might become
+          fragmented according to each feature. As you can see in the left-hand
+          image, if there is shared processing logic among features, what
+          happens? In most applications we work on, features often have many
+          connections and are not perfectly separated for organization in this
+          way.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          As for organizing by layer-first: this is an approach where we can
+          manage based on specific layers, each handling distinct tasks, which
+          allows us to make the best use of the source code. But looking at the
+          right-hand image and the real-life situation when we have to maintain
+          a feature, it can be a nightmare to navigate up and down through the
+          layers to read the corresponding files.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          So, the solution of combining both approaches is something worth
+          considering. I use layer-first for organizing data and business logic
+          layers, and feature-first for managing source code with specific
+          features for the presentation layer.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II.Project structure.</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh5.googleusercontent.com/uF6-xgPL9aN-wzP0nA3lGQqMYINFOqBKrTPAR_T_k69eOCrxNZWnx1WRlDHDIVB1tKw1kLzyGzJBQwH7B42gju1mv1WVdD_SVzUE2aVAITz8hbPNAew1Yww8-TpLbAw3nXSPGFx3CrGcxGdEfsofE9s"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Everything we can see in the implementation of Clean Architecture is
+          condensed in the diagram above.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Looking at it, we can clearly see the three most important layers:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            <strong>Presentation</strong>: containing UI and Bloc (This is the
+            layer we will implement following the Feature-first approach). It's
+            responsible for displaying and interacting with users.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            <strong>Domain</strong>: containing Use Cases, Entities, and
+            Interface Repositories. It's responsible for handling business
+            logic.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            <strong>Data</strong>: containing Impl Repositories, Models, and
+            Data sources (local &amp; remote). It's responsible for managing
+            data for the application.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Corresponding to these main layers are the folders we will manage. In
+          addition, I've created a utils folder, where I implement small base
+          modules and convenient utilities.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>When combined, we organize the code as follows:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/B54cc9fe6jWicEjyid7tOXJWck6G7ILXjVf8d_mxX73MkLdqj5UHLIGRWJJymtDfV_Cad-dV6-67FcMszF5OIMXhGnID6Ac27WS6Y0j1RPIOwlQmn03OmcrfyGbE2Tbmsuak4ZX85bEUjaNmkXZIa4Q"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Solving the overall architecture problem.</a></li>
+          <li><a href="">1. Architecture following Clean Architecture.</a></li>
+          <li><a href="">2. State management with Bloc Cubit.</a></li>
+          <li>
+            <a href=""
+              >3. Combining Feature-first with Layer-first to optimize code
+              organization.</a
+            >
+          </li>
+          <li><a href="">II.Project structure.</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >I. Solving the overall architecture problem.</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >1. Architecture following Clean Architecture.</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >2. State management with Bloc Cubit.</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >3. Combining Feature-first with Layer-first to optimize code
+            organization.</a
+          >
+        </li>
+        <li><a href="" onclick="hideTOC()">II.Project structure.</a></li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

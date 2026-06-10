@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Implementing Flutter Base - Part 4: Details - Domain Layer</title>
+    <meta
+      name="description"
+      content="Handling application's business logic contained within use cases, linking with the Data layer through interfaces, and implementing automatic model generation."
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-4-details-domain-layer.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-4-details-domain-layer.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-4-chi-tiet-tang-domain.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Base</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-1-why.html"
+              >Part 1: Why?</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-2-overall-architecture.html"
+              >Part 2: Overall Architecture</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-3-details-data-layer.html"
+              >Part 3: Details - Data Layer</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-4-details-domain-layer.html"
+              >Part 4: Details - Domain Layer</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-5-presentation-layer.html"
+              >Part 5: Presentation Layer</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-6-extensions.html"
+              >Part 6: Extensions</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Implementing Flutter Base - Part 4: Details - Domain Layer</h1>
+        <img
+          src="../../../pictures/blog/flutter_base/flutter_base4.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Tasks</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The task of this layer is primarily to handle the business logic
+          within the application, which is contained in use cases. It connects
+          to the data layer based on interfaces for repositories.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/AkQo81T79KP9V7hKlK-6-IBBuvSYVCm10fx1MAieeDJwTxyCE-at7UUU3G1hrHXSK5bcd3DEdbjxJKx2PoTaykvU9C0jz8TQ9N2ceyi5fQ4iu-S-UljwQAnV6IW1cLNqx4q2sgnneuJO6rrMVMd8Ojw"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II. The tasks that need to be handled.</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Corresponding to the diagram above, in the Domain layer, we will have:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Implement use cases</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Implement entities</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Implement interface repositories and handle the automatic object
+            casting.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">III. Detailed processing</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1. Implement Use cases</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Many of you may wonder why we need to have use cases for handling
+          business logic when in the Bloc pattern, the bloc itself contains some
+          logic. So, why do we need use cases? However, that is a minor
+          misconception because it confuses business logic processing with
+          presentation logic processing at the level of interaction between
+          users and various features. Being able to differentiate between these
+          two separate types of logic allows us to reuse code effectively in use
+          cases.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          A small example to illustrate the usefulness of use cases is a logout
+          logic. Here, we need to perform tasks such as clearing user data and
+          unsubscribing from FCM (Firebase Cloud Messaging). Now, imagine that
+          in your application, there are two different places where a user can
+          log out: one is on the profile page, and the other is on the home
+          page, where there's a personal icon that, when clicked, displays a
+          dialog with a logout button. In such a scenario, it's easy to reuse a
+          single LogoutUseCase to handle logout.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Each use case has a well-defined input and output, making it easy to
+          perform testing.<img
+            width="543"
+            height="316"
+            src="https://lh4.googleusercontent.com/5rIcGaGQgnUc4TKSo8GexjhhwKb_1QhBs0BLCjAKbdmxVWrKSgzwJ-oDWJhvik0LwwqENeOoNXYaAIXG4I6lEVB15nHtuZcqPsMOh3wfz0d7w8kbceDQodpbnwb_cXwjz9ZT0SZkURDBBH5hqMt5Pzc"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2. Implement entities</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          3. Implement interface repositories and handle the automatic object
+          casting.
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Next is the completion of repositories, which I promised to explain in
+          detail in this part. The domain layer only contains interfaces for
+          repositories, while the implementation lies in the data layer. The
+          most important aspect here is to automatically cast the received data
+          from the remote data source to the appropriate data type. For example,
+          when you perform a login, the data you expect after a successful login
+          should clearly be of type LoginResponse (containing id, token, etc.)
+          and not just a dynamic object. How can we achieve this automatically?
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          To address this issue, we can use generic types in Flutter. I created
+          an object called DataResponse, which represents the data that has
+          undergone the automatic casting of objects returned by repositories.
+          It's similar to ServiceResponse but automatically provides the
+          corresponding return type for successful data.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/kv7oWItpFe86sfyBltMuhlVTcAvkJOdPhy4kumrydAmL7Erm9MdFM5Y6pYbkJPcZ10FJ6_OLt0DEeAj0dCTEdf-f6pizIk5jGapUnsVl_qUqvX_nBggzGXYENsndkr1t_tR4RuQijq8FTpjoxnZOVp4"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The important thing is how the automatic data type conversion function
+          works. It's quite simple. We typically receive data from API calls in
+          the following formats:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Object format: {key: value}</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Array of objects: [1, 2, 3], ["a", "b"], [{key: value}, {key:
+            value}]
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Data formats: true/false, numbers, strings</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh5.googleusercontent.com/9UYJ-DFtbr7fzUvSCVhkSZbC5SIS7r2ldXw_9z78nBQDAADRph_tg-DEuFQDiXeZ6ZV2GNHQB0xGLG2uUHmGBJhc3QmXfXFmcTxjbYjXxqZrjO7mz-1GIXXSJWATCuih_K8pXtjUGaOYQlTrBx5pAqY"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          So we have successfully implemented automatic data type conversion.
+          Now the repositories will look like this:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <img
+            width="538"
+            height="351"
+            src="https://lh5.googleusercontent.com/VPm0r_6oQlmZFHXisPr-be-xDSipvVfTNwUcbj9UdQytkaF17MKWIKVCo7IF6WxiJr2GTOoRPD7SCy9rAsSz7sjHmQSVupA89ZF59Z67CZolYsGtcblEeMJEfNgKGlhGPymBpAOgioLliw3SNUOjVrA"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Tasks</a></li>
+          <li><a href="">II. The tasks that need to be handled.</a></li>
+          <li><a href="">III. Detailed processing</a></li>
+          <li><a href="">1. Implement Use cases</a></li>
+          <li><a href="">2. Implement entities</a></li>
+          <li>
+            <a href=""
+              >3. Implement interface repositories and handle the automatic
+              object casting.</a
+            >
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Tasks</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >II. The tasks that need to be handled.</a
+          >
+        </li>
+        <li><a href="" onclick="hideTOC()">III. Detailed processing</a></li>
+        <li><a href="" onclick="hideTOC()">1. Implement Use cases</a></li>
+        <li><a href="" onclick="hideTOC()">2. Implement entities</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >3. Implement interface repositories and handle the automatic object
+            casting.</a
+          >
+        </li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Firebase Distribution</title>
+    <meta
+      name="description"
+      content="Streamlining Deployments: Exploring Firebase App Distribution for Effortless App Delivery"
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/en/firebase-posts/firebase-distribution.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/firebase-posts/firebase-distribution.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/firebase-posts/firebase-distribution.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Firebase</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/exploring-the-power-of-firebase.html"
+              >Exploring the Power of Firebase</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-remote-config.html"
+              >Firebase Remote Config</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-messaging.html"
+              >Firebase Cloud Messaging</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-authentication.html"
+              >Firebase Authentication</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-firestore.html"
+              >Firebase Cloud FireStore</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-storage.html"
+              >Firebase Cloud Storage</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-realtime-database.html"
+              >Firebase Realtime Database</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-analytics.html"
+              >Firebase Analytics</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-distribution.html"
+              >Firebase Distribution</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Firebase Distribution</h1>
+        <img
+          src="../../../pictures/blog/firebase/firebase9-distribution.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Overview</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Firebase Distribution is one of the powerful features of the Firebase
+          platform, designed to help developers manage and distribute their
+          mobile applications efficiently and conveniently. Built on the robust
+          Firebase infrastructure, Distribution offers a range of features and
+          benefits for the application deployment process. Firebase Distribution
+          is well-suited for distributing applications to the internal testing
+          team of an organization.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Benefits of using Firebase Distribution include:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Fast and Easy Distribution</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Firebase Distribution helps you distribute your app quickly to test
+            groups without going through official app stores.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Managing User Groups</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Create and manage user groups you want to share the app with. This
+            helps control distribution and gather feedback from key stakeholders
+            for your product.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Version Control</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Firebase Distribution helps you control the version of the
+            distributed app, ensuring that recipients receive the appropriate
+            and consistent version.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II. Demo</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Firebase Distribution has many ways to deploy such as through Firebase
+          Console, Firebase CLI, fastlane, Rest API, or with Gradle with
+          Android. In this article, I show you how to simply deploy with
+          Firebase Console.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Android</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Flutter -&gt; Build Apk</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/DkieYepETN3ust5DmTa7d-3FBEZivqKiaSuISVehUv1xbrYIAZ-SVw2_oJUrBln83hWLuVt1vMsObq7Dhu-s7yfcYnotUv7aqYGFCUAyuMQKZdjxjb-rmA6BhNaNfAUS7nxfGgyijeFjF2F_4Zo4OSg"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/ATi2Ag0H9_3dsNE4nU-m8aoee68WSvPqupz7GBKCm7L-u32Sh_5a3t-AzSm2oedyfzGsYmyiiWu9bkVdJOc124xRON-H-uCXW5di-vXrvrb_AABGql5uU6fW0_hMQyJ5D4T428Bl0AJJAeD9T1y5P_E"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Add tester email to invite (Can create a group of emails and send to
+          the group).
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Add release notes:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/BAY6hlnvaYw3p5c6DFd5t4GvXaUM1umc5I_JyMS_ULAtdMAm1mn5216AXfEZchwFO-w8bFsVvWpLVMaDmanf95NflPZv3jnNlz24Y2uEawmpLwlWb0TlbkYCiri09K-wWGFk2X8xgqOzPoYooxLvs9E"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/feaq4apjn5Ri1CToOUU5I6YoSg8YrPbWk7tGiJhg-P8mZAuRKxkxUqzKCLEzht94jGqSJJvANEoquGrxY9yb6jvwgue4Ss9Q-o0w-eDtUpD7LBF6nmZ7tNCqM2thxNF9cF0MP5UjPmOrdJKpnumAOcE"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Click Get Start to begin downloading the application installation and
+          testing.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>iOS:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Similar to Android:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          iOS needs to build the ipa and push it to the corresponding console.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>However, with iOS, you need to pay attention:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Need to add device udid to developer.apple.com account</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          In case the device has not been added -> When distributing via email
+          -> Users need to download settings and install. At this time, there
+          will be an email notification that UDID needs to be added, the dev
+          needs to add it again and redistribute the new build to that customer.
+        </p>
+        <!-- /wp:paragraph -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Overview</a></li>
+          <li><a href="">II. Demo</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Overview</a></li>
+        <li><a href="" onclick="hideTOC()">II. Demo</a></li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

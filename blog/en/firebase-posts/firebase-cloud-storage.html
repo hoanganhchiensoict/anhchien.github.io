@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Firebase Cloud Storage</title>
+    <meta
+      name="description"
+      content="Unleash the Power of Firebase Cloud Storage: Seamlessly Store and Manage Your Data!"
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-storage.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-storage.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-storage.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Firebase</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/exploring-the-power-of-firebase.html"
+              >Exploring the Power of Firebase</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-remote-config.html"
+              >Firebase Remote Config</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-messaging.html"
+              >Firebase Cloud Messaging</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-authentication.html"
+              >Firebase Authentication</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-firestore.html"
+              >Firebase Cloud FireStore</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-storage.html"
+              >Firebase Cloud Storage</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-realtime-database.html"
+              >Firebase Realtime Database</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-analytics.html"
+              >Firebase Analytics</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-distribution.html"
+              >Firebase Distribution</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Firebase Cloud Storage</h1>
+        <img
+          src="../../../pictures/blog/firebase/firebase6-cloud-storage.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Overview</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Firebase Cloud Storage is a cloud storage service by Google, tightly
+          integrated with the Firebase platform. In this blog, we will explore
+          all the features and benefits that Firebase Cloud Storage brings to
+          developers and businesses:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Easy Integration with Firebase</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Firebase Cloud Storage is part of the Firebase ecosystem, making the
+            integration and management of data simple and efficient.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Safety and Security</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            With Google's security infrastructure, Firebase Cloud Storage
+            ensures absolute safety for your data. Access control features help
+            you manage who can access and modify the data.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Flexible Scalability</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            This service supports flexible scalability, ensuring that you can
+            quickly adapt to sudden increases in data without compromising
+            performance.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II. Pricing</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The cost for Firebase Cloud Storage is calculated based on several
+          different factors. Here are some key factors:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Storage:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            This cost depends on the amount of data you store in Firebase Cloud
+            Storage. The pricing is calculated with discounts based on the
+            amount of stored data.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Data Transfer:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            This cost is related to accessing and downloading data from Firebase
+            Cloud Storage. It is calculated based on the amount of data
+            transferred over the network.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Operations:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Each time you perform operations such as reading, writing, deleting,
+            or searching for data, you will incur operation costs. Different
+            types of operations have different costs.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Composite Operations:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li></li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Some types of operations, such as Copy or Rewrite, may involve
+            multiple sub-operations and have a higher aggregate cost.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Backup Storage:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            If you use the backup storage feature, there is a cost associated
+            with the amount of data stored in the backup.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Storage Class:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Firebase Cloud Storage offers various types of storage with
+            different pricing. For example: standard storage, high-speed
+            storage, long-term storage, and backup storage have different
+            prices.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Volume Discounts:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            If you store a large amount of data, Firebase may provide
+            scale-based discounts.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Network Service Tiers:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Costs may vary depending on the type of network service you choose
+            (e.g., standard network, accelerated network).
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">III. Demo</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>Setup storage</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/xqiHB7bIKLvjkJvjp66reUOIPSqyaJnslfBYhqSET4_jLH18SUIL0YN_icfyatVZf-E1asLu1uDYArgURfnOuoLmNhKKMer0_X85j4cYzSrP3vl8MoSmZdl_H0UGBehx3kbdCHUSng_NhRuX_XcbWmk"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Temporarily set allow read, write to true to allow reading and writing
+          to Cloud Storage.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/pcZV2hlMKr2meXc0OvVYB8qOZaLa0sfqSaChHgJremoZLkE2ocq6bHOpex6lzXH536oJdGyhAEl5VZaIhjzefYdp5a0WevcqVgVUUtmb9pm_D6rkBLgswXkvCXcPVzgiNhIMhIWF0LJvelhTVoINY2o"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Add lib:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>flutter pub add firebase_storage</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            flutter pub add image_picker:&nbsp; //Added to use to pick images
+            and upload to storage
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Pick image from gallery and push to storage</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/vJMUS49PuuIJrBH6OL5W197VPwfUg3KccHM8OZtDtKe4DHLEFDkcBSNjriyvbdZ-w6PJEqu-1yf0qyH1M8UJABDV2Akqn6NphY3faPTuv2WpbEWtH1Qd_q3Kd_DYUBRqOdm09Lpe-s90GZYOu0J1RcQ"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Check on the console we have:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/TiHsXwJlIRJoDkQgnQlPY_IfNgLYWIBJq_FCkpXklHPpwbSemgYYijEwdyqE8NXkK4mP2dj56OX0y7QHnwS-SQXlKdYQd4YN7Vhhh1bLRAzpuV2BJZOujWOCaStJDwbyKjF_FFWWpu-GPPvF2Yqe_Nc"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Overview</a></li>
+          <li><a href="">II. Pricing</a></li>
+          <li><a href="">III. Demo</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Overview</a></li>
+        <li><a href="" onclick="hideTOC()">II. Pricing</a></li>
+        <li><a href="" onclick="hideTOC()">III. Demo</a></li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

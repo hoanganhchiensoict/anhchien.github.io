@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Firebase Cloud FireStore</title>
+    <meta
+      name="description"
+      content="Tận Dụng Sức Mạnh của Firebase Cloud Firestore: Cơ Sở Dữ Liệu NoSQL Linh Hoạt Cho Quản lý Dữ Liệu Mượt Mà!"
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-firestore.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-firestore.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-firestore.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Firebase</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/kham-pha-suc-manh-cua-firebase.html"
+              >Khám Phá Sức Mạnh của Firebase</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-remote-config.html"
+              >Firebase Remote Config</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-messaging.html"
+              >Firebase Cloud Messaging</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-authentication.html"
+              >Firebase Authentication</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-firestore.html"
+              >Firebase Cloud FireStore</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-storage.html"
+              >Firebase Cloud Storage</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-realtime-database.html"
+              >Firebase Realtime Database</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-analytics.html"
+              >Firebase Analytics</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-distribution.html"
+              >Firebase Distribution</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Firebase Cloud FireStore</h1>
+        <img
+          src="../../../pictures/blog/firebase/firebase5-cloud-firestore.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Tổng quan</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Cloud Firestore là một cơ sở dữ liệu NoSQL của Google Firebase, được
+          thiết kế để lưu trữ và đồng bộ dữ liệu giữa các ứng dụng di động, web
+          và máy chủ.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Cloud Firestore tổ chức dữ liệu dưới dạng các tài liệu (documents)
+          trong các bộ sưu tập (collections). Mỗi tài liệu chứa các trường và
+          giá trị, tạo nên một cấu trúc dữ liệu linh hoạt và phản ánh cấu trúc
+          ứng dụng:&nbsp;
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Collection (Bộ sưu tập) -&gt; Document (Tài liệu) -&gt; Fields (Trường
+          và giá trị)
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Một trong những đặc điểm nổi bật của Cloud Firestore là khả năng hỗ
+          trợ cập nhật thời gian thực. Dữ liệu được tự động đồng bộ giữa các
+          thiết bị, giúp ứng dụng luôn duy trì thông tin mới nhất.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II. Chi phí</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Theo thông tin mới nhất trên:
+          <a href="https://firebase.google.com/pricing"
+            >https://firebase.google.com/pricing</a
+          >
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/Eurc-pe30wHNSRhcFpIlGLEV6sRT19UcvgfprzUAN2cC7Em6MQfNKpc6S9ztd0vlg_i936J_74AF51CCJG9faCW3d0m5-N63wZ_yKeQG9iZGsxeRkNHT5ZuKP0jherxqwQAJUmMBuUkujYiMzNJgUwQ"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li><strong>Số lượng tài liệu bạn đọc, viết và xóa</strong> .</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            <strong>Số lượng mục chỉ mục khớp với </strong
+            ><a
+              href="https://firebase.google.com/docs/firestore/pricing?hl=vi#aggregation_queries"
+              ><strong>các truy vấn tổng hợp</strong></a
+            >
+            . Bạn bị tính phí một lần đọc tài liệu cho mỗi lô có tối đa 1000 mục
+            nhập chỉ mục khớp với truy vấn.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            <strong>Dung lượng lưu trữ mà cơ sở dữ liệu của bạn sử dụng</strong>
+            , bao gồm cả chi phí dành cho siêu dữ liệu và chỉ mục.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li><strong>Lượng băng thông mạng mà bạn sử dụng</strong> .</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1. Document writes</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Chi phí ghi dữ liệu trong Cloud Firestore của Firebase phụ thuộc vào
+          số lần bạn thực hiện các write operations, bao gồm việc thêm mới, cập
+          nhật hoặc xóa dữ liệu.&nbsp;
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Document writes sẽ được tính như sau:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>mỗi thao tác add, set hoặc update được tính là một lần ghi</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>====== Thêm Mới Một Tài Liệu</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>// Thêm mới một tài liệu vào một bộ sưu tập
+
+var newDocumentRef = FirebaseFirestore.instance.collection('users').add({
+
+  'name': 'John Doe',
+
+  'age': 25,
+
+});
+
+// Mỗi lần thêm mới một tài liệu là một write operation</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>====== Cập Nhật Một Trường Trong Một Tài Liệu</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>// Cập nhật trường 'age' trong một tài liệu
+
+var userDocRef = FirebaseFirestore.instance.collection('users').doc('user_id');
+
+userDocRef.update({
+
+  'age': 26,
+
+});
+
+// Mỗi lần cập nhật một trường trong một tài liệu là một write operation</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>===== Batch Writes</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>// Sử dụng batch writes để thêm mới và cập nhật nhiều tài liệu trong một batch
+
+var batch = FirebaseFirestore.instance.batch();
+
+// Thêm mới một tài liệu
+
+batch.set(FirebaseFirestore.instance.collection('users').doc('user1'), {'name': 'Alice', 'age': 30});
+
+// Cập nhật một tài liệu
+
+batch.update(FirebaseFirestore.instance.collection('users').doc('user2'), {'age': 28});
+
+// Thực hiện batch writes
+
+batch.commit();
+
+// Tổng số lần ghi là tổng số lần thực hiện mỗi thao tác trong batch</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>===== Atomic Transactions</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>// Sử dụng transaction để thực hiện một write operation có tính atomic
+
+FirebaseFirestore.instance.runTransaction((transaction) async {
+
+  // Đọc dữ liệu hiện tại
+
+  var userDocRef = FirebaseFirestore.instance.collection('users').doc('user_id');
+
+  var snapshot = await transaction.get(userDocRef);
+
+  var currentAge = snapshot.data()?&#91;'age'] ?? 0;
+
+  // Thực hiện cập nhật dữ liệu
+
+  transaction.update(userDocRef, {'age': currentAge + 1});
+
+});
+
+// Mỗi lần thực hiện transaction là một write operation</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2. Document deletes</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>===== Xóa 1 tài liệu độc lập</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre class="wp-block-code"><code>// Xóa một tài liệu từ bộ sưu tập
+
+var userDocRef = FirebaseFirestore.instance.collection('users').doc('user_id');
+
+userDocRef.delete();
+
+// Mỗi lần xóa một tài liệu là một document delete</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>===== Batch write với thao tác xóa</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>// Sử dụng batch writes để xóa nhiều tài liệu trong một batch
+
+var batch = FirebaseFirestore.instance.batch();
+
+// Xóa một tài liệu
+
+batch.delete(FirebaseFirestore.instance.collection('users').doc('user1'));
+
+// Xóa một tài liệu khác
+
+batch.delete(FirebaseFirestore.instance.collection('users').doc('user2'));
+
+// Thực hiện batch writes
+
+batch.commit();
+
+// Tổng số lần xóa là tổng số lần thực hiện mỗi thao tác xóa trong batch</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>===== Atomic Transactions với Thao Tác Xóa</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>// Sử dụng transaction để thực hiện một thao tác xóa có tính atomic
+
+FirebaseFirestore.instance.runTransaction((transaction) async {
+
+  // Xóa một tài liệu
+
+  var userDocRef = FirebaseFirestore.instance.collection('users').doc('user_id');
+
+  transaction.delete(userDocRef);
+
+});
+
+// Mỗi lần thực hiện transaction với thao tác xóa là một document delete</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">3. Document reads</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Document Reads được tính dựa trên số lượng tài liệu thực sự được đọc
+          từ cơ sở dữ liệu, không phải là số lượng tài liệu được trả về từ truy
+          vấn.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>===== Đọc 1 tài liệu</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre class="wp-block-code"><code>// Đọc một tài liệu từ bộ sưu tập
+
+var userDocRef = FirebaseFirestore.instance.collection('users').doc('user_id');
+
+var snapshot = await userDocRef.get();
+
+// Mỗi lần đọc một tài liệu là một Document Read</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>===== Truy vấn nhiều tài liệu</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>// Thực hiện một truy vấn để đọc nhiều tài liệu
+
+var querySnapshot = await FirebaseFirestore.instance.collection('users').where('age', isGreaterThan: 25).get();
+
+// Mỗi lần đọc một tài liệu trong kết quả truy vấn là một Document Read. truy vấn trong DB với 10 tài liệu thỏa mãn thì Document read được tính là 10.</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Ngoài ra: Có một khoản phí tối thiểu cho một lần đọc tài liệu cho mỗi
+          truy vấn bạn thực hiện, ngay cả khi truy vấn không trả về kết quả nào.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>===== Truy vấn tổng hợp</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Đối với các truy vấn tổng hợp như count() , sum() và avg() 1 Document
+          Read cho mỗi lô có tối đa 1000 mục nhập chỉ mục khớp với truy vấn. Kể
+          cả 0 có chỉ mục nào phù hợp thì vẫn tính 1. Ví dụ: phép toán count()
+          khớp từ 0 đến 1000 mục nhập chỉ mục sẽ được tính phí cho 1 Document
+          Read. Đối với thao tác count() khớp với 1500 mục nhập chỉ mục, bạn sẽ
+          bị tính phí cho 2 Document Read.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>===== Đọc Thông Qua Stream</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>// Đọc dữ liệu thông qua stream với 1 user_id cụ thể
+
+var userDocRef = FirebaseFirestore.instance.collection('users').doc('user_id');
+
+var stream = userDocRef.snapshots();
+
+// Mỗi lần có sự thay đổi dữ liệu, là một Document Read</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>// Đọc dữ liệu từ collection thông qua stream với cả 1 collection
+
+var collectionRef = FirebaseFirestore.instance.collection('users');
+
+var stream = collectionRef.snapshots();
+
+// Lần đầu tiên, Firebase sẽ gửi một snapshot với toàn bộ dữ liệu trong 'users'
+
+// Chi phí Document Reads sẽ phụ thuộc vào số lượng tài liệu trong 'users'. Ví dụ có 10 users thì sẽ là 10 Document Read
+
+// Sau đó, mỗi khi có sự thay đổi trong 'users', Firebase sẽ gửi các snapshot cập nhật
+
+// Chi phí Document Reads cho mỗi cập nhật sẽ phụ thuộc vào số lượng tài liệu thay đổi trong cập nhật đó</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">III. Demo với Flutter</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>Create database</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Lưu ý: Location sau khi chọn thì sẽ không thể thay đổi được</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/O4-aR3fOI7CVuTR0KOjn3SsXwHSlapLocREs4QT-xfCRBNefTwLxuYSwPGbhIOtyMtfVpWqnpJASVayJfUcAGUy0RzgprfEPPeAJvdvbUaUVoDRP87zOQEcuQ1KzQq_wsYQRk4DiWjj_MW3ThxdCcCU"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Tạm thời để allow read, write là true để cho phép đọc và ghi lên
+          Firestore.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/rJYtZpYivezbt4AZx6imQl44nig8Jxg4WnfG8RryqNr-Y-udgeLsV3aoclwWWQHw7M6Zot4vmQ9T8wdffvPHQjM65oSj7tOFAG7mgXwHCQiCzhun1eqB_01_QY7mgB5wI9prSplE2jK3ZcwX2XgCKQs"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Thêm lib trong Flutter</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>flutter pub add cloud_firestore</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Thêm mới dữ liệu và kiểm tra trên console</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/wa4NikxFnEQQyl-3zfKJM4GwdMw7FeOPciV8-oTl7ppSUbjFKLXBphTBAMmGnoEbijmgsLILeXljbWcCMMQhdxII968_z1EOGBKv-JFjUMBFOjMUGjK4wiW8APCg_iuLCspUCY748MOeHATHFcqEL3c"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/aAvP39wMmLcakDgesOsLJU9I0cfagtjLqQDkqObUCgw5OI_qRPAEQsmMRneOxURTf5DgudHg62w6SLI8qe1aGdZ0pPAgAFpqQ9KmBOT56-pZOaKzVOOiEtC8yTNVr-9pK2Mc8N8z-gjD5h6XPblgStw"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Đọc dữ liệu trong collection chúng ta có:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/XjMBYxN_SDzZocT-ZnMg-e8brM4ZQheds9dzvX8NxbPsjQv9p6-ijmPXDqCIQNS-kBl_0ArabfC7AbIOWaWqDe7mm2eGVifs7AyCOFfs_k4iFSWA7MZIjacEIDQGYQhYdV-n78j-3H20uNgP2rRzxrQ"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Tổng quan</a></li>
+          <li><a href="">II. Chi phí</a></li>
+          <li><a href="">1. Document writes</a></li>
+          <li><a href="">2. Document deletes</a></li>
+          <li><a href="">3. Document reads</a></li>
+          <li><a href="">III. Demo với Flutter</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Tổng quan</a></li>
+        <li><a href="" onclick="hideTOC()">II. Chi phí</a></li>
+        <li><a href="" onclick="hideTOC()">1. Document writes</a></li>
+        <li><a href="" onclick="hideTOC()">2. Document deletes</a></li>
+        <li><a href="" onclick="hideTOC()">3. Document reads</a></li>
+        <li><a href="" onclick="hideTOC()">III. Demo với Flutter</a></li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

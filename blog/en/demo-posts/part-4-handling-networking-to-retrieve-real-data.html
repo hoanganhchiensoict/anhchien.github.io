@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Part 4. Handling Networking to Retrieve Real Data</title>
+    <meta
+      name="description"
+      content="Build the basic structure of the base network, fetch data from the API, and convert it into an object model. Implement basic state management."
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/en/demo-posts/part-4-handling-networking-to-retrieve-real-data.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/demo-posts/part-4-handling-networking-to-retrieve-real-data.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/demo-posts/bai-4-xu-ly-networking-lay-du-lieu-that.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Demo</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-1-overview-of-basic-demo.html"
+              >Part 1. Overview of Basic Demo</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-2-getting-started-building-the-structure.html"
+              >Part 2. Getting Started - Building the Structure</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-3-implementing-the-ui-for-the-homescreen.html"
+              >Part 3: Implementing the UI for the HomeScreen</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-4-handling-networking-to-retrieve-real-data.html"
+              >Part 4. Handling Networking to Retrieve Real Data</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-5-pouring-real-data-onto-the-ui.html"
+              >Part 5: Display Real Data on the UI</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-6-state-management-with-cubit.html"
+              >Part 6: State management with Cubit</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Part 4. Handling Networking to Retrieve Real Data</h1>
+        <img
+          src="../../../pictures/blog/flutter_demo/flutter_demo4.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:paragraph -->
+        <p>
+          We will proceed with the next step, which is retrieving the list of
+          questions from the backend and displaying them accordingly.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I.Reorganizing the REST API Library</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          1.Creating a Demo API to Return Data with Express.js Server
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          To obtain data from the API, let's quickly create an Express.js server
+          and return the response as follows::
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/AaHrXo7SFlsTM8oMwtjzvkeX0AFDLtMoy5qqCEz88tllBC21ZUk3TaXLCnAWYf8XBiDpe--R7zy2NYxEQxEm0KAiEWtNs2_o8DIiLm0ic5QYERUmouq-4RkpQV1kYCaZVElfyAtqRFiK-hy6FIZYlbQ"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2. Define the Basic Response</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The data after calling the API can have success/failure scenarios.
+          Correspondingly, we will create a ServiceResponse model to define it.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/oLoM8N3nhsFS_viko6gRDN1f5cw5m0bj5abZqkexYGydAvvWJq4POZCMOi4iqzdPE-pm8jOaQtvatTvrtbyXGvB2ijTZth3pKv5Nx2jqGsx45J9rM-7jqc1jJzi5dgANXVyYrUQOZPPxVP9t29mTOqQ"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>In the ServiceResponse, we can observe:&nbsp;</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Status: an enum Status { success, error }, representing the
+            success/failure of the response.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Data: the data received after a successful response.</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Exception: the error returned in case of failure.</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          3. Wrapping the REST API Calling Library
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          In Flutter, to connect to an API, we use the dio library:<a
+            href="https://pub.dev/packages/dio"
+          >
+            https://pub.dev/packages/dio</a
+          >
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The first thing to do when dealing with networking is to wrap the dio
+          library into a base class for handling. This is not only applicable to
+          networking but also to many other types of handling. Why do we need to
+          do this? It's because at some point, we may want to use a different
+          library to replace it. Wrapping the original library into a utils
+          class helps avoid unnecessary changes later on. It also allows us to
+          handle exceptions in a centralized manner.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>The wrapped dio in utils will look like this:&nbsp;</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/LdOdSh9STLEqV67yagpfkfoyCqbXjxO92BuAJ6ch_tOHkIWSGN3q7gdQJVcCsnEXuty9HvZT791V-nyHKIEHafcqSEGXBBfapadEfZO5AykNXRwSYebxoK0-NRUyaSl5nf5CpElZGCTkznVxCy2dZsI"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Here, I'm wrapping the get method and handling basic dio exceptions,
+          returning an error response. If you have specific requirements to
+          handle different exception cases according to the task requirements,
+          you can refer to advanced Flutter topics on building a base.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II.Basic State Management</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1.Calling API to Fetch Data</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          After completing the basic networking part, let's return to the home
+          screen. We observe that on this screen, there is data about the list
+          of questions. This is the state, and to manage it, Flutter provides
+          various mechanisms. I will introduce using Bloc Cubit, but first,
+          let's start with basic state management in Flutter with
+          StatefulWidget.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          In the HomeScreen, we switch to a StatefulWidget to call the API,
+          fetch the question data, and display it.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/kKDpdwji2fIzWJS8OW-4iYJ5bLCZXf--ELe3qu_cbpwGxQE1BjjWnIApc1EsXV1jkvvKaFs0xIs6std34w6yfE02gEREe5wbwl-3BpSHmzxpBnFnyBGmvkLRnGOD97xDSl_wYcQtFXC8nFnzpa4w2Go"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/mrLCaoKYBrESGzuNRaqJdBEVWLMevY4waTZvsdaASBsb032TzbamkoyuF7-knaT6CNz9usNJEP0-gsiuU9ruh_JAAHtNLTn8EDVSRM7lu-WSri_p7D6Dj7898kquYsgDZicXApjtwMxZe7hLMTu3SfM"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Run the project again, and if we print the data, we should see it:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/zLvmzphr6Zz3n7kifSw3NlxNbeLE-hpjxROrdO2tasnCpDmOy_FQDQHpB9gP0DR79u6LBO0M-PnE9LQaGAdrDJ1VDbXUo8zIPOkwQN0kbehPwaT54arN_9AGdiufwv1KLI3JPDz_LnCZp1iunegoCRg"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          So, with a successful API call, we now have data about the list of
+          questions.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          2.Casting the data received from the API into an object model
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          To use the data, we need to build an object model for the questions
+          and cast the received data into that model.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/58ytvfA_9jcZujlNYEeI4w8s3cNesW6LAbyB-5hgLYxBWyxOUDMb1j-_UOvNnik-tMlezla1YBfFd5GzC-6OUx8zRiyQ_GS3t-tBGkgGFVhbt3mB-ZaGVCQW51A-NzieE6nej87yMIrwetGbhDf8RsA"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          In the model, we define values such as number, result, picture,
+          suggest corresponding to the data returned from the API. You'll also
+          see the fromJson function, which helps us convert data from JSON to an
+          object. Now that we have created the model, let's proceed to casting
+          the data and modifying the getListQuestion() function:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/QG8-rqNAQoxeMoR09-XIlDWd_uE3rjGJWnpSOFWvcjL-b0qaQAASbT2Jnocuro3koH8WJRwtj_PauPn-E3kqftKjfPBJVZY_td-ANzyTVMq4JL-cCYwOJVr-WcWLT5UCpo85upS1ls7OyAyU5xS3zXo"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Next, let's run the debug and check each value at each step:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/3QsAYVim7SBgItCm0IeYkUZhrPi6SRls9ZX3i-nIgtGGS2nZ0pYRipMPsME-axuEKC8EtJQW-m8mRa7cNofGi2f_ODNeVQCX9FaK5H9Pmxj0o_gx9vz9Qa7GdVvoIEG6BBz1V38ntp43JlvnDHsYNps"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Checking response.data, we can see that the API has returned 9
+          questions, and the data is currently a List of Maps, with each Map
+          containing the data for one question.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/KtLA_MwyaJY9Or-Cd7hnLDIhx-IuOJvgS_O6VHib11iGj6KVOMq6_KmWZ2i7vozsyK1_yIjrFxY2jbZ6wCfGdp5hv_oOhuO9NDSjtYYEm8a9ml-xzAhMWZ1Tv6mV3v26vrSoxgqhsorTzqIb6G33r8o"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <br />Checking the next statement: here, we iterate through the array
+          of questions above, calling QuestionModel.fromJson(json) to cast it to
+          QuestionModel. We can see that at this point, the data type for the
+          questions is no longer a Map but has been cast to the correct
+          QuestionModel.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          This ensures that the data is converted to the corresponding object.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">3.setState</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          To notify the UI that the state has changed, we use setState. Let's
+          update the list of questions loaded from the API for the HomeScreen:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/THFXWPC-yZzz4X8eZ_BwkZsNwFpoBKuemO-AuFrcO8_5tEfe-DFWRj-aP0aCq86HGhokxL-BwxIfU4k5BwqAcQ5EuoG3h_fb59FyNrofte1eBeDnzUIMozUHe3cvclEPLcT0ejRWMdRMoFY8-KkVlYU"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          After setState, the build function will be called, and the UI will be
+          redrawn. Consequently, the list of questions will be displayed
+          accordingly.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">III. Summary</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Through this tutorial, we have built the basic structure of
+          base_network, retrieved data from the API, and converted it into an
+          object model that can be used in the app. Additionally, we have
+          understood the basics of state management in Flutter.
+        </p>
+        <!-- /wp:paragraph -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I.Reorganizing the REST API Library</a></li>
+          <li>
+            <a href=""
+              >1.Creating a Demo API to Return Data with Express.js Server</a
+            >
+          </li>
+          <li><a href="">2. Define the Basic Response</a></li>
+          <li><a href="">3. Wrapping the REST API Calling Library</a></li>
+          <li><a href="">II.Basic State Management</a></li>
+          <li><a href="">1.Calling API to Fetch Data</a></li>
+          <li>
+            <a href=""
+              >2.Casting the data received from the API into an object model</a
+            >
+          </li>
+          <li><a href="">3.setState</a></li>
+          <li><a href="">III. Summary</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li>
+          <a href="" onclick="hideTOC()">I.Reorganizing the REST API Library</a>
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >1.Creating a Demo API to Return Data with Express.js Server</a
+          >
+        </li>
+        <li><a href="" onclick="hideTOC()">2. Define the Basic Response</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >3. Wrapping the REST API Calling Library</a
+          >
+        </li>
+        <li><a href="" onclick="hideTOC()">II.Basic State Management</a></li>
+        <li><a href="" onclick="hideTOC()">1.Calling API to Fetch Data</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >2.Casting the data received from the API into an object model</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()">3.setState</a>
+        </li>
+        <li><a href="" onclick="hideTOC()">III. Summary</a></li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

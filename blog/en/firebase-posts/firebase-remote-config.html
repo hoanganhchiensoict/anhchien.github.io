@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Firebase Remote Config</title>
+    <meta
+      name="description"
+      content="Enhancing User Experience: Utilize Firebase Remote Config for Flexible Tuning and Improvement of Your App!"
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/en/firebase-posts/firebase-remote-config.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/firebase-posts/firebase-remote-config.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/firebase-posts/firebase-remote-config.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Firebase</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/exploring-the-power-of-firebase.html"
+              >Exploring the Power of Firebase</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-remote-config.html"
+              >Firebase Remote Config</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-messaging.html"
+              >Firebase Cloud Messaging</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-authentication.html"
+              >Firebase Authentication</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-firestore.html"
+              >Firebase Cloud FireStore</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-storage.html"
+              >Firebase Cloud Storage</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-realtime-database.html"
+              >Firebase Realtime Database</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-analytics.html"
+              >Firebase Analytics</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/firebase-posts/firebase-distribution.html"
+              >Firebase Distribution</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Firebase Remote Config</h1>
+        <img
+          src="../../../pictures/blog/firebase/firebase2-remote-config.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Overview</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Firebase Remote Config is a Firebase service that helps you manage and
+          update your app's configuration without the need to release a new
+          version on the app store. It allows you to adjust configuration values
+          from the Firebase Console and deliver them to users' apps flexibly.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Here are some key points about Firebase Remote Config:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Dynamic Configuration Updates:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Allows you to adjust configuration values without the need to update
+            the app on the app store.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Updates can be triggered at any time, allowing you to make changes
+            quickly without having to wait for the approval process.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>User Classification:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            You can classify users into groups and apply different configuration
+            values to each group. This helps in testing features and user
+            experiences.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Trigger Conditions:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Providing the ability to apply configuration values based on
+            conditions such as app version, country, language, and other custom
+            conditions. Performance and Stability.:
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Configuration data is stored synchronously, ensuring high
+            performance and stability during updates.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Integrations:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Firebase Remote Config can be integrated with other Firebase
+            services, such as Analytics, to analyze the performance of
+            configuration changes.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            There is an SDK for various platforms such as Android, iOS, and web,
+            facilitating easy integration of the service into your application.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Security and Safety:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Configuration data is transmitted over a secure connection using
+            HTTPS, ensuring security.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Firebase Remote Config is commonly used to adjust app features,
+          settings, and user experiences without having to release a new
+          version. This is particularly useful when you want to test and
+          optimize your app in real-time.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">
+          II. How does Firebase Remote Config work?
+        </h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1. Fetch và Active</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Firebase Remote Config operates based on a mechanism of fetching and
+          updating configuration data from the Firebase server and synchronizing
+          it with the user's mobile app through the provided SDK.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <img
+            width="624"
+            height="535"
+            src="https://lh7-us.googleusercontent.com/vbxezfrtq-spJ4KViBd-zlkZgzZ0K9HS9J2Xc6QdAC0Oz3jrm4lThSMnUfCSG0ONzQYv9DV4N8Q21O2SNPAZvU0fmNiCRBUWtP4iuvzLFRVsdTQzumYO4J0NfLfw53yQe4mnCqGqx2lVmLhbJ_AP5q4"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Fetch data from Firebase server:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            When you call the fetch function, the Firebase Remote Config SDK
+            connects to the Firebase server to retrieve the latest configuration
+            data. This data is typically returned in JSON format.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Cache</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            After a successful fetch, the new configuration data is temporarily
+            stored in the device's cache memory. This allows the app to
+            immediately use the new configuration values without having to fetch
+            them from the server every time they are needed.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            The activateFetched function transfers the data from the cache
+            memory to the current configuration of the app.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          In case you call the fetch function when the expiration time has not
+          elapsed, Firebase Remote Config will check whether enough time has
+          passed between fetches. If the time between fetches is not sufficient,
+          it will return the data from the cache memory without making a call to
+          the Firebase server to retrieve new data.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Use:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            After activation, the new configuration values are ready to be used
+            in the source code of the application.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Automatic Data Update:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            If you have configured automatic data updates, the SDK can
+            automatically perform the fetch and caching process based on a set
+            time interval or a specific event. This helps maintain the
+            application configuration information without manual intervention.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            The fetchAndActivate function combines both the fetch and activate
+            steps automatically.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          This process helps streamline the configuration update workflow of the
+          application, reducing the time required to apply changes. Both the
+          fetch and cache storage processes are performed to ensure performance
+          and synchronization.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2. Real-time configuration</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Firebase Remote Config provides the ability to update app
+          configurations in real-time through several flexible features. When
+          you configure Firebase Remote Config for real-time updates, there are
+          some differences compared to the usual approach. Here are some
+          distinctions when you use the real-time update feature:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Instant Updates:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            When the real-time update feature is activated, changes in the
+            configuration can be applied immediately to the application without
+            waiting for the next fetch.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            This allows the application to respond promptly to new configuration
+            changes.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Automatic Polling:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Firebase Remote Config will automatically perform fetches to check
+            and retrieve new configuration data from the Firebase server without
+            the need for the app to explicitly call the fetch command..
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            This ensures that your application can update its configuration even
+            when users do not perform any specific actions.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">III. Demo with Flutter</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>Create a new Firebase Demo project:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/IGtF9wx8_dvLgXXR29_Q7MnqTw1UWaH6zz98xKSDMRNWiPT3baA8yhPsh25pFr-YfmR3SnksPfO6QLQO_FcdsMJht_0rmrhTLvTkG_AUbYbvpjLJUJ4tAccbijRXZ52Dz7PH6yoitG3Ugog4ADJLdX4"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          At https://console.firebase.google.com/, log in to your account and
+          create a new project.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/WacXvsPXrSdl8CvptjZTS229GpFe0hTcEsS0akTEDS0271UzJqFVj_WBjlJjuFkxe67dC9SBDLoKRYv4g2alfb7BS-8AqElc1FUpyYFOHMMevm-LanzR1oSTauYnocnpzvWOze0_hy8NjOgwAHYcBLo"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Add iOS and Android apps accordingly, then download the configuration
+          file and copy it into the project.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Add lib</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>flutter pub add firebase_core</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>flutter pub add firebase_remote_config</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>flutter pub add firebase_analytics</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Initialize at the main</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/hCAp2pbY-0cfyjOzCfZOqM-imavTEhm7GjzRzg2EELSGhvjueVAi3O02YVb9ni86dtIxDbbiOP9bw8mBPKmSLyoXPhJfDH2JxJnQ-K5O_TjQeUkC5EuRSlAncuPpga4lg-W1VWGAKn_nt_wb4gbfKAQ"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Android:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Add: apply plugin: 'com.google.gms.google-services'</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/b6rE9Hkj34A_ZqaktvDhqGQyIBBUBuk9Wryooyu1kX_WobHi4bsdNFIRcIZ_cCon6v-3zz9t8UtIJrVJJsnRyjtbA-OMFvmkNAQNLGdod1O5pPgNOBbEyRP_9_4A2DUsvzpFQXAHlIgVlD1KIaANj0M"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>and: classpath 'com.google.gms:google-services:4.3.13'</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/MsaMOANwsu9uZYkuCP5L5qQ97WpQoLqspq58COam-PQGkvir2oIyqsX1umDyWSOxtfojXW8fbLBfEuKZ-q2E--J64SAXn1i60X1Q-8dpjwfYS-TaXirPBkjyLkZ1lOLI76MYFa_0zrcXPagVsaZScjI"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Access the console and create configuration</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/uwtgokHguxlyetBW8weVM9YqHdJV3a2HnIjgZ5tyBfE1W3rjTcU7EGmUW8XHDj_G8sk8VuZ2wxHLTBPlisT2rEUkijUo-Ko1jj9p6f9JrMec9hxoqOWN_ljQFesQ3ySjzPoxwReh6ARykmFXUJE5ESY"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/0KZKaC0I5lhHVxDCNoeXFALYtheZfLXWim8t92zk3mF8W7BQEGWjvpPaTDPshPxbw6iIC34KLyiHT0Aow-VQqOohsHpuGls3TNXovBe1pdwBQwXQbskD_Mpe5xUR4XFTiGmal6uqNYahAYV-QK2-sKA"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Publish change, the data on Remote Config is now ready</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1. fetch and active</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/V4LsnUv7U5xPhyO_PaDSB5UdGLPXn-FPBT3b5BNFeb_SgTZffxcKEJWHDCAk9YHUDODAJQxzckkuDZTaNGeq4gptZAd1010CuWC64GhjMX3F1ZTa3u1D2r4wuVt-Yfwl7Eu8RPtN6jAIu1UPoA9F-VM"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Set up the remote and retrieve the results in the code, run debug, and
+          check the data. We observe that remoteConfig.getAll() returns a Map
+          containing keys and values:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            key_demo_remote_config: These are the keys added in the console
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            value is of type RemoteConfigValue. To retrieve the data, it needs
+            to be cast to the corresponding types such as string, int, bool,
+            etc.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/6guUkAaXGp2dvjcuK5oG3DYsAUw_ST9cg-irBFInj2hmcVuyY6kZrppGGZJi4A9CRA-KVAENbWz8wk1AeS3ejgBFrbh-0ys2wFf3baRrUpUtyhJyMoh4W15ttXTESPxNBdJB385E0d25_ArKgPDf5tY"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2. Real-time configuration</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Utilize remoteConfig.onConfigUpdated.listen to listen for
+          configuration change events. On the console, perform data updates and
+          publish the changes. After publishing, we capture the changes in the
+          event as follows:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/ONYq-3ocQqQ_7Yg8MRI6DGoyMZK1qnCikqskgdd7Gyto2fR5DBfdakr08PhyGQg6ocbdVPbbAG0QHcv5C8DBKqbgSEwvRrhQqiz1Qm5TxBg5f9vB7sd9mrGctWU6aw9CgSkKr8mlulkB1iCMTmFxJZs"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Overview</a></li>
+          <li><a href="">II. How does Firebase Remote Config work?</a></li>
+          <li><a href="">1. Fetch và Active</a></li>
+          <li><a href="">2. Real-time configuration</a></li>
+          <li><a href="">III. Demo with Flutter</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Overview</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >II. How does Firebase Remote Config work?</a
+          >
+        </li>
+        <li><a href="" onclick="hideTOC()">1. Fetch và Active</a></li>
+        <li><a href="" onclick="hideTOC()">2. Real-time configuration</a></li>
+        <li><a href="" onclick="hideTOC()">III. Demo with Flutter</a></li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

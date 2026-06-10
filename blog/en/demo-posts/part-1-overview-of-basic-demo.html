@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Part 1. Overview of Basic Demo</title>
+    <meta
+      name="description"
+      content="Practical training for newbies to understand and start a Flutter project: UI, State management, Navigation, Networking,..."
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/en/demo-posts/part-1-overview-of-basic-demo.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/demo-posts/part-1-overview-of-basic-demo.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/demo-posts/bai-1-tong-quan-demo-co-ban.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Demo</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-1-overview-of-basic-demo.html"
+              >Part 1. Overview of Basic Demo</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-2-getting-started-building-the-structure.html"
+              >Part 2. Getting Started - Building the Structure</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-3-implementing-the-ui-for-the-homescreen.html"
+              >Part 3: Implementing the UI for the HomeScreen</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-4-handling-networking-to-retrieve-real-data.html"
+              >Part 4. Handling Networking to Retrieve Real Data</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-5-pouring-real-data-onto-the-ui.html"
+              >Part 5: Display Real Data on the UI</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-6-state-management-with-cubit.html"
+              >Part 6: State management with Cubit</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Part 1. Overview of Basic Demo</h1>
+        <img
+          src="../../../pictures/blog/flutter_demo/flutter_demo1.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Introduction</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          I am writing this series with the aim of providing practical training
+          for beginners to understand and start a Flutter project. The knowledge
+          presented in the articles is fundamental and sufficient for you to get
+          acquainted with the most basic project structure. This will enable
+          newcomers to conceptualize and begin their journey, exploring the
+          foundational aspects of Flutter development.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">
+          II. Knowledge and Techniques to be Utilized
+        </h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1.UI</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Widget: In order to design screens for the app, we need to understand
+          the concept of Widgets. Everything we see on the screen, such as text,
+          buttons, input fields, etc., is a Widget. These Widgets can be
+          categorized into different groups.:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Basic Widgets (Core widgets): Container, Text, Image, Icon, Button,
+            TextField, CheckBox, etc. These are used to display basic content
+            and handle basic interactions.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Layout Widgets: Row (arranges child widgets horizontally), Column
+            (arranges child widgets vertically), Stack (allows child widgets to
+            overlap), ListView (displays a scrollable list of widgets),
+            GridView, etc. These help you create structured ui and organize
+            components in the most effective way.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Other Widgets: Scrolling widgets like SingleChildScrollView,
+            interactive widgets like InkWell, and many more.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Assets: Managing resources ensures that the application will have a
+          beautiful UI and full functionality. The most basic elements that we
+          need are fonts in the application and icons.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2.State Management</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          State refers to the condition of a widget, simply understood as the
+          data associated with screens. These data are essentially the states.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading"><strong>3.Navigation</strong></h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>Navigating to a New Screen + Passing Data</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">4.Networking</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>Working with APIs Using the Dio Library</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">
+          III. Building the Brainstorming IQ Training App
+        </h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          This is a simple app with the main feature of displaying math
+          questions. Users need to find the patterns within the numbers to
+          answer correctly. It's essentially a collection of basic riddles that
+          people can challenge each other with from time to time.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The app consists of several screens as follows:<br />If you support
+          me, you can access the link<a
+            href="https://play.google.com/store/apps/details?id=com.cc.mystery.iqtest"
+          >
+            https://play.google.com/store/apps/details?id=com.cc.mystery.iqtest</a
+          >
+          to experience it.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">IV. Preparation</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>Environment Setup:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Code Editor (IDE): Android Studio</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Coding Environment: Flutter 3.10.6</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Introduction</a></li>
+          <li><a href="">II. Knowledge and Techniques to be Utilized</a></li>
+          <li><a href="">1.UI</a></li>
+          <li><a href="">2.State Management</a></li>
+          <li><a href="">3.Navigation</a></li>
+          <li><a href="">4.Networking</a></li>
+          <li>
+            <a href="">III. Building the Brainstorming IQ Training App</a>
+          </li>
+          <li><a href="">IV. Preparation</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Introduction</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >II. Knowledge and Techniques to be Utilized</a
+          >
+        </li>
+        <li><a href="" onclick="hideTOC()">1.UI</a></li>
+        <li><a href="" onclick="hideTOC()">2.State Management</a></li>
+        <li><a href="" onclick="hideTOC()">3.Navigation</a></li>
+        <li><a href="" onclick="hideTOC()">4.Networking</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >III. Building the Brainstorming IQ Training App</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()">IV. Preparation</a>
+        </li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

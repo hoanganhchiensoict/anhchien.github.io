@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — AI Keyboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --surface: #141416;
+      --surface2: #1c1c1f;
+      --border: rgba(255,255,255,0.07);
+      --accent: #c8f55a;
+      --accent2: #7effd4;
+      --text: #e8e8e6;
+      --muted: #868682;
+      --dim: #3a3a38;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .blob {
+      position: fixed;
+      top: -120px;
+      right: -80px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(126,255,212,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(-40px, 60px) scale(1.1); }
+    }
+
+    .wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      padding: 64px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 20px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 22px;
+      height: 1px;
+      background: var(--accent2);
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      line-height: 1.1;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent2);
+    }
+
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta span {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      background: var(--dim);
+      border-radius: 50%;
+    }
+
+    .toc {
+      margin: 40px 0;
+      padding: 28px 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toc::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, var(--accent2), var(--accent));
+      border-radius: 3px 0 0 3px;
+    }
+
+    .toc-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .toc ol {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 24px;
+    }
+
+    @media (max-width: 560px) {
+      .toc ol { grid-template-columns: 1fr; }
+    }
+
+    .toc a {
+      font-size: 13.5px;
+      color: var(--muted);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      transition: color 0.2s;
+      border-bottom: none;
+    }
+
+    .toc a:hover { color: var(--accent2); border-bottom: none; }
+
+    .toc-num {
+      font-size: 10px;
+      color: var(--dim);
+      font-weight: 500;
+      min-width: 18px;
+    }
+
+    .content { padding: 8px 0 80px; }
+
+    section {
+      padding: 44px 0;
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    section.visible { opacity: 1; transform: translateY(0); }
+    section:last-child { border-bottom: none; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .section-num {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent2);
+      letter-spacing: 0.1em;
+      padding-top: 6px;
+      min-width: 28px;
+    }
+
+    h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.55rem;
+      font-weight: 400;
+      color: #fff;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .section-body { padding-left: 46px; }
+
+    p {
+      color: #b0b0ae;
+      font-size: 15px;
+      line-height: 1.8;
+      margin-bottom: 14px;
+    }
+
+    p:last-child { margin-bottom: 0; }
+
+    ul {
+      list-style: none;
+      margin: 14px 0;
+    }
+
+    ul li {
+      position: relative;
+      padding-left: 20px;
+      color: #b0b0ae;
+      font-size: 15px;
+      line-height: 1.8;
+      margin-bottom: 6px;
+    }
+
+    ul li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--dim);
+    }
+
+    .callout {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent2);
+      border-radius: 0 12px 12px 0;
+      padding: 18px 22px;
+      margin: 18px 0;
+    }
+
+    .callout p { font-size: 14px; margin: 0; color: #a0a09e; }
+
+    .highlight-box {
+      background: var(--surface2);
+      border: 1px solid rgba(126,255,212,0.12);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin: 14px 0;
+    }
+
+    .highlight-box p { font-size: 14px; margin: 0; color: #a0a09e; }
+
+    a {
+      color: var(--accent2);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(126,255,212,0.25);
+      transition: border-color 0.2s;
+    }
+
+    a:hover { border-color: var(--accent2); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .footer-brand span { color: var(--accent2); }
+
+    .footer-contact { font-size: 13px; color: var(--muted); }
+    .footer-contact a { color: var(--accent); border-color: rgba(200,245,90,0.25); }
+    .footer-contact a:hover { border-color: var(--accent); }
+
+    .progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      width: 0%;
+      transition: width 0.1s linear;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+
+<div class="blob"></div>
+<div class="progress" id="progress"></div>
+
+<div class="wrapper">
+  <header>
+    <div class="eyebrow">AI Keyboard</div>
+    <h1>Privacy <em>Policy</em></h1>
+    <div class="meta">
+      Last updated
+      <span></span>
+      May 12, 2026
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc-label">Contents</div>
+    <ol>
+      <li><a href="#s1"><span class="toc-num">01</span>Introduction</a></li>
+      <li><a href="#s2"><span class="toc-num">02</span>Data We Collect</a></li>
+      <li><a href="#s3"><span class="toc-num">03</span>Third-Party AI Data Sharing</a></li>
+      <li><a href="#s4"><span class="toc-num">04</span>User Permission</a></li>
+      <li><a href="#s5"><span class="toc-num">05</span>Third-Party Data Protection</a></li>
+      <li><a href="#s6"><span class="toc-num">06</span>How We Use Your Data</a></li>
+      <li><a href="#s7"><span class="toc-num">07</span>Keyboard Permissions</a></li>
+      <li><a href="#s8"><span class="toc-num">08</span>Data Storage</a></li>
+      <li><a href="#s9"><span class="toc-num">09</span>Children's Privacy</a></li>
+      <li><a href="#s10"><span class="toc-num">10</span>Your Rights &amp; Choices</a></li>
+      <li><a href="#s11"><span class="toc-num">11</span>Policy Changes</a></li>
+      <li><a href="#s12"><span class="toc-num">12</span>Contact</a></li>
+    </ol>
+  </nav>
+
+  <main class="content">
+
+    <section id="s1">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <h2>Introduction</h2>
+      </div>
+      <div class="section-body">
+        <p>AI Keyboard ("the App") is a custom keyboard extension for iOS that leverages Claude, an artificial intelligence service provided by Anthropic, PBC, to transform, rephrase, and translate text on your behalf. This Privacy Policy ("Policy") sets forth the principles and practices governing the collection, use, transmission, and protection of information in connection with your use of the App.</p>
+        <div class="highlight-box">
+          <p>Your privacy is a fundamental priority in the design and operation of the App. We are committed to handling your information with transparency, care, and strict adherence to applicable data protection standards.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s2">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <h2>Data We Collect</h2>
+      </div>
+      <div class="section-body">
+        <p>The App is designed with data minimization as a core principle. We collect only the information strictly necessary to deliver the text transformation service. Specifically, we collect the following category of data:</p>
+        <ul>
+          <li><strong style="color:#e8e8e6; font-weight:500;">User Content:</strong> Text that you actively submit for improvement, rephrasing, or translation through the keyboard extension. This content is collected solely at the moment you initiate a transformation request and is not retained by us following completion of that request.</li>
+        </ul>
+        <p>We do not collect device identifiers, usage analytics, location data, or any other category of personal information beyond what is described above.</p>
+      </div>
+    </section>
+
+    <section id="s3">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <h2>Third-Party AI Data Sharing</h2>
+      </div>
+      <div class="section-body">
+        <div class="callout">
+          <p>The App's core functionality requires the transmission of your text content to a third-party artificial intelligence service provider. By using the App's transformation features, you expressly acknowledge and consent to this data transfer as described herein.</p>
+        </div>
+
+        <p><strong style="color:#e8e8e6; font-weight:500;">What Data Is Transmitted</strong></p>
+        <p>When you initiate a text transformation request, the following data is transmitted to our AI service provider via their API:</p>
+        <ul>
+          <li>The specific text content you have selected for transformation</li>
+          <li>Your transformation preferences, including tone, style, or target language as applicable</li>
+        </ul>
+
+        <p style="margin-top:18px;"><strong style="color:#e8e8e6; font-weight:500;">What Is Not Transmitted</strong></p>
+        <p>We do not transmit device information, unique device identifiers, or any other personal identifiers to our AI service provider. Data sharing is strictly limited to what is necessary to fulfill your transformation request.</p>
+
+        <p style="margin-top:18px;"><strong style="color:#e8e8e6; font-weight:500;">Who Receives Your Data</strong></p>
+        <p>Your text content is received and processed solely by <strong style="color:#e8e8e6; font-weight:500;">Anthropic, PBC</strong> ("Anthropic"), a U.S.-based AI safety company located at 548 Market St, PMB 90375, San Francisco, CA 94104, through their Claude API. Anthropic applies advanced large language models to generate the transformed output returned to you. You can review Anthropic's privacy practices at <a href="https://www.anthropic.com/privacy" target="_blank" rel="noopener">anthropic.com/privacy</a>.</p>
+      </div>
+    </section>
+
+    <section id="s4">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <h2>User Permission &amp; Consent</h2>
+      </div>
+      <div class="section-body">
+        <p>No data is transmitted to our AI service provider without your prior, affirmative action. Before any such transmission occurs, you must have:</p>
+        <ul>
+          <li>Granted "Full Access" keyboard permission to the App within iOS Settings</li>
+          <li>Actively elected to use the keyboard extension to initiate a text transformation</li>
+          <li>Accepted this Privacy Policy in its entirety</li>
+        </ul>
+        <p>Data is transmitted exclusively in response to your deliberate use of the App's transformation features. No background data collection or passive transmission occurs at any time.</p>
+      </div>
+    </section>
+
+    <section id="s5">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <h2>Third-Party Data Protection</h2>
+      </div>
+      <div class="section-body">
+        <p>Anthropic, PBC maintains independent privacy and security practices that govern the handling of data received through the Claude API. The following protections are in place:</p>
+        <ul>
+          <li>API-transmitted data is not utilized to train, fine-tune, or otherwise improve Anthropic's AI models</li>
+          <li>All data is encrypted both in transit and at rest in accordance with industry-standard security protocols</li>
+          <li>API data is retained by Anthropic for a strictly limited period for the purposes of abuse monitoring and is thereafter permanently deleted</li>
+        </ul>
+        <div class="highlight-box">
+          <p>Anthropic's data protection practices offer privacy protections equivalent to or exceeding those set forth in this Policy. For full details, please review Anthropic's Privacy Policy at <a href="https://www.anthropic.com/privacy" target="_blank" rel="noopener">anthropic.com/privacy</a>. We conduct ongoing due diligence to ensure continued compliance with applicable standards.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s6">
+      <div class="section-head">
+        <span class="section-num">06</span>
+        <h2>How We Use Your Data</h2>
+      </div>
+      <div class="section-body">
+        <p>We process your information exclusively for the following purposes:</p>
+        <ul>
+          <li><strong style="color:#e8e8e6; font-weight:500;">Authentication:</strong> Account information obtained through Apple or Google Sign-In is used solely to authenticate your identity and manage your account. It is not used for any secondary purpose.</li>
+          <li><strong style="color:#e8e8e6; font-weight:500;">Text Transformation:</strong> User content is transmitted to Anthropic's Claude API exclusively when you actively invoke a transformation feature. We do not store, analyze, or retain your text content following the completion of processing.</li>
+        </ul>
+        <p>We do not sell your data, share it with any third party beyond Anthropic, PBC, or use it for advertising, profiling, or any purpose other than delivering the text transformation service.</p>
+      </div>
+    </section>
+
+    <section id="s7">
+      <div class="section-head">
+        <span class="section-num">07</span>
+        <h2>Keyboard Extension Permissions</h2>
+      </div>
+      <div class="section-body">
+        <p>The App requires the "Full Access" keyboard permission in iOS in order to function as a system-level keyboard extension. This permission is a technical prerequisite imposed by iOS that enables the App to transmit your text to Anthropic's Claude API for processing.</p>
+        <div class="callout">
+          <p>Without "Full Access" permission, the App is unable to establish the network connection necessary to deliver text transformation results. If this permission is revoked, all data transmission ceases immediately and the transformation features become unavailable.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s8">
+      <div class="section-head">
+        <span class="section-num">08</span>
+        <h2>Data Storage</h2>
+      </div>
+      <div class="section-body">
+        <p>Application preferences and configuration settings are stored locally on your device using iOS standard storage mechanisms. These settings do not include any text content you submit for transformation.</p>
+        <p>We do not maintain any server-side storage of your text content. Once a transformation request has been processed and the result returned to you, no copy of your submitted text is retained by us or our AI service provider beyond the limited retention period described in Section 05.</p>
+      </div>
+    </section>
+
+    <section id="s9">
+      <div class="section-head">
+        <span class="section-num">09</span>
+        <h2>Children's Privacy</h2>
+      </div>
+      <div class="section-body">
+        <p>The App is not directed at, designed for, or intended to be used by individuals under the age of 13. We do not knowingly solicit or collect personal information from children under 13 years of age.</p>
+        <p>If you are a parent or legal guardian and have reason to believe that your child has provided personal information to us without your consent, please contact us immediately at the address provided in Section 12. Upon verification, we will take prompt steps to delete any such information from our records.</p>
+      </div>
+    </section>
+
+    <section id="s10">
+      <div class="section-head">
+        <span class="section-num">10</span>
+        <h2>Your Rights &amp; Choices</h2>
+      </div>
+      <div class="section-body">
+        <p>You retain meaningful control over your data in connection with the App. The following rights and choices are available to you:</p>
+        <ul>
+          <li><strong style="color:#e8e8e6; font-weight:500;">Right to Withdraw Consent:</strong> You may cease all data transmission to Anthropic at any time by discontinuing use of the keyboard extension or by revoking "Full Access" permission in iOS Settings. This action takes immediate effect.</li>
+          <li><strong style="color:#e8e8e6; font-weight:500;">Right of Access:</strong> As we do not retain your text content following processing, there is no historical text data held by us that is subject to access or deletion requests.</li>
+        </ul>
+        <p>For inquiries regarding how Anthropic handles your data independently, please review their Privacy Policy at <a href="https://www.anthropic.com/privacy" target="_blank" rel="noopener">anthropic.com/privacy</a> or contact us and we will facilitate communication with the relevant party.</p>
+      </div>
+    </section>
+
+    <section id="s11">
+      <div class="section-head">
+        <span class="section-num">11</span>
+        <h2>Changes to This Policy</h2>
+      </div>
+      <div class="section-body">
+        <p>We reserve the right to amend this Privacy Policy at any time to reflect changes in our data practices, applicable legal requirements, or the functionality of the App. Revised versions of this Policy will be made available within the App and on this page, accompanied by an updated "Last Updated" date.</p>
+        <p>We encourage you to review this Policy periodically. Your continued use of the App following the posting of any amendment constitutes your acceptance of the revised terms. Where changes are material in nature, we will endeavor to provide reasonable advance notice through the App or via the App Store listing.</p>
+      </div>
+    </section>
+
+    <section id="s12">
+      <div class="section-head">
+        <span class="section-num">12</span>
+        <h2>Contact</h2>
+      </div>
+      <div class="section-body">
+        <p>If you have any questions, concerns, or requests regarding this Privacy Policy or our data handling practices, please do not hesitate to contact us at:</p>
+        <p><a href="mailto:cc.mystery.198@gmail.com">cc.mystery.198@gmail.com</a></p>
+        <p>We are committed to responding to all privacy-related inquiries in a timely and transparent manner.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">AI <span>Keyboard</span></div>
+      <div class="footer-contact">
+        Questions? Contact us at <a href="mailto:cc.mystery.198@gmail.com">cc.mystery.198@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  const prog = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const st = window.scrollY;
+    const dh = document.body.scrollHeight - window.innerHeight;
+    prog.style.width = (st / dh * 100) + '%';
+  });
+
+  const sections = document.querySelectorAll('section');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  sections.forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>

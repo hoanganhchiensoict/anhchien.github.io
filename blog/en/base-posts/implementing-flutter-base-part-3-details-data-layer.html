@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Implementing Flutter Base - Part 3: Details - Data Layer</title>
+    <meta
+      name="description"
+      content="Managing and interacting between various data sources (remote and local) while configuring different environments like Dev -> SIT -> UAT -> Prod."
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-3-details-data-layer.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-3-details-data-layer.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-3-chi-tiet-tang-data.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Base</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-1-why.html"
+              >Part 1: Why?</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-2-overall-architecture.html"
+              >Part 2: Overall Architecture</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-3-details-data-layer.html"
+              >Part 3: Details - Data Layer</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-4-details-domain-layer.html"
+              >Part 4: Details - Domain Layer</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-5-presentation-layer.html"
+              >Part 5: Presentation Layer</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-6-extensions.html"
+              >Part 6: Extensions</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Implementing Flutter Base - Part 3: Details - Data Layer</h1>
+        <img
+          src="../../../pictures/blog/flutter_base/flutter_base3.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Tasks</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The main task of this layer is to manage and interact with data
+          sources (remote and local).
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/VdVCMGn7j7KSvjdzAkTKH_A7XjTBSGObhONcK8bSEi8RceSbcYNgkrAmZJstw3ThpnPZhuG_3UO98xYaVctrVoWYh1I5co0S-xtHiaD-qIDNa8VBu4pg-hFQHTVIKBt9GTT1yalHiAZri3pa0eLfLw0"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II. The tasks that need to be handled.</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Going from bottom to top, these are the tasks that need to be
+          addressed at this layer:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list {"ordered":true} -->
+        <ol>
+          <!-- wp:list-item -->
+          <li>
+            Implementation on various environments: Dev -&gt; SIT -&gt; UAT
+            -&gt; Prod
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Implementing the base network for calling APIs</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Creating models using auto-generated code</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Implementing repositories</li>
+          <!-- /wp:list-item -->
+        </ol>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">III. Detailed processing</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>Let's start handling each task one by one:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          1. Implementing various environments, going from DEV -&gt; SIT -&gt;
+          UAT -&gt; PROD.
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The applications we deploy all go through development, testing by
+          testers, and then the Go-live phase, which means we will have
+          different environments accordingly. Therefore, the flexibility to
+          switch between these environments is necessary, and I've established
+          this in the project's base.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          On pub.dev, there are many libraries that can help with this. I chose
+          the flutter_dotenv library based on its number of likes, and it's very
+          easy to use.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <strong>Declaring environments:</strong> I create an assets folder in
+          the root project and then create an env folder to manage the different
+          environments. It will look like this:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh4.googleusercontent.com/K5aLdIgXgBRyn2PMYFPvwvYiCFIgU7Rd7tAc0ME5NGnDWG_l43zPLrKwtDonP-hs-se26qbw4c9w05BsudrLEEYzL8vPXiW_tdsxtakNJO26FtBdgFIcjFTtIWguId6RGKBmf86uFSYZyeX2oVGpPAA"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          In the .env file, it only contains one line: ENV=prod. The value of
+          ENV is set based on the environment you want to build: dev, sit, uat,
+          prod.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh3.googleusercontent.com/Agx5CRxS-e9sKe2HE6c2DL1zTS4MECLn31UmLwErJicB4mI4we4Zbz431bIvgvVIRIsVH2nLykwbSqjU2ocdJu5X3rw8fVAdnoXzG9tCZmHdYbG190gfs0eiYao66nY4cBMQDPYornpze8KWacJc6fI"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          In the .env.dev, .env.ida, and .env.prod files, what do they contain?
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh5.googleusercontent.com/Xyerkeo-W88S0JjhqABewvuyWyVMmEVscFsYe4YqDcNwMoJR5lXWUG71rSZzLUby_E2ehRLtCnqVS43BVHLtzKcHzu0hPBRZpom5RyZ1eW0X1Kh4WPFzBTlDz0raxZ7Q0X3nhX47RqtLFQtZNZleW6s"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          These are the domain endpoints that your application needs to connect
+          to the backend. Here, I have API_AUTH, and if you have additional
+          backends to connect to, you can add corresponding domain endpoints
+          here.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <strong>Fetching data:</strong> After declaring the environments, it's
+          time to fetch data from the respective environments. I create a "Env"
+          class located in the "utils" directory to handle this initialization
+          in the main file and access the respective domain endpoints as
+          follows:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh5.googleusercontent.com/XU15H05mvS-EcpGLfFy-zRSrsBFGsdYS5Q6vioIh6lNgkHNQ8bgpWLmezI26mZkWYo3Ur3pGVwXY65ZTJ11lG0hcK3znrOTSdFbBQ8J7cU3pxPDJQAdHZpx_wbRrc1RAPb3yedSZNvTDR3ndCsUDz9s"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          And calling <code><strong>await Env.init()</strong></code> in the
+          <code><strong>main.dart</strong></code> file completes the setup.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          2. Implementing the base network to make API calls and interact with
+          the backend
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>To complete the base network, we need to:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Choose a library to connect to the backend through APIs.</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Implement BaseService, which includes base GET, POST, PUT, DELETE,
+            and header.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Handle error cases in the base service, ensuring that data is
+            returned on the base network.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Initially, I used Dart's http library, but later switched to Dio for
+          its convenience in transferring binary data. Separating the classes
+          thoroughly makes switching libraries very simple, with minimal changes
+          due to differences between the two libraries, all without affecting
+          other layers or classes.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The most important aspect here is the implementation of BaseService
+          and handling all exceptions, ensuring data is returned to the layers
+          above. Here's a basic outline of this part:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh4.googleusercontent.com/cRfs6hIbjpKwF-Nb9MwWAidwpHhemkW9e9HGJa1W0ns-iofevFcBbA9yE6EuYsZPxysgt82WGhULpTCTP6J_LZxXl0CUdjNXVLWAFyB5ihNN6Mi6oqyYubvSEi7smUrpgoZwBN45Qp26QF1IzXVjFEU"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          So, looking at the diagram, I'll create a class called BaseService,
+          which will contain the basic methods get, put, post, delete, and
+          return data as described in the ServiceResponse class.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The data returned is in the form of a ServiceResponse, which includes:
+          Success/Failure status, data in case of success, and an error message
+          if there is a failure.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh5.googleusercontent.com/84Fn2RUqNK2o9bbxygtj6jJDtvo7xm_g0prpXbmBCHoKrVvuHEx5cC-08MnFPs2IlCZpJ6Db_4t1gvqmdTbrgRe7BYs6OZay9Rhge8wJpHbirXDIFWQaiyA2st3qXmPczIOgLNPe6hg_Uw4BAAi4VYQ"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <br />In which, it contains BaseException, which are the exceptions I
+          defined when the API calls fail, including BadRequestException,
+          ForbiddenException, FetchDataException, ApiNotRespondingException,
+          UnAuthorizedException, ... and you can add many other exception cases
+          you want to check as well.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh4.googleusercontent.com/tCjxfUlB_lHoLGD0LIgIJXKfacloVEqvfGa-9Hd5UrA5i4fjzE7lAf1bOC67By_dJLkwZXQUD99rd8KdF4Xl7lWTBszNNBaJg3tqTItEb_n1q5_BbjEsPNeQDGqp9atsSUfEhs6rhIDtEkDmHqzon7Y"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The task of describing the ServiceResponse object returned by
+          BaseService is completed. Now we proceed to finalize the GET, POST,
+          PUT, DELETE methods, and handle all possible error cases that may
+          occur when calling the API.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh3.googleusercontent.com/2t6ayh8Q3q5zGUlYDwGIlj2SfZrcX4_aPo7IILk3k3CmgyNy9FmUB5pZsXVMzO-QtkNy2byatfOY_Aayyc2XxSEG-9AZyqTxhbljR5Fjtf8w5e7u1u2xxB6T6UOeAuPHvQdhJ0r9Tuy4F_u-EFZ-qzE"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          I wonder if you have any questions about what is contained in the
+          _handleErrorDio method? Or have you already imagined that it's the
+          place where we handle all the other exceptions? For example, if the
+          API call times out, we return an ApiNotRespondingException error, or
+          if there's no internet connection, we return a FetchDataException
+          error, and so on.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/s3D2a3JXLkYvkAJT05gVVx59A1r-e6HdYf9Di3Wki8Aduzt_3Z1XkBJ9LR3ZGHerqaTt4kMZtrN0tZzE2n93jJ2XZO8SR4gl7Tx-27phDkaCNkx6pSVcPDko6zy5FOm0xx0-WhzRIz5kyfrKW2xKkVA"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Now that we've implemented BaseService, in the datasource_remote
+          folder, you'll have corresponding services that simply call the API
+          and return the response to the repositories. For example, in the login
+          flow, I have AuthService that contains two APIs: login and
+          registerFcm:<br /><img
+            width="545"
+            height="201"
+            src="https://lh6.googleusercontent.com/x03LOsaePN0AMuFuZDYvdxus76WjyAYZLnKRgCrO58CZsNfVts1aZjE4W9lAwCSt2WUnW8SeUMLuzHzmzd0BSdtixBoDX52_pOeJIwkRtcSgvegQBRAIgGGOItVt3_2_7DA_D1VqsAYcv1dLVKz0sqU"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          3. Implementing models using auto-generated code.
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Dart is an object-oriented language, so we need models to describe the
+          request and response objects. To make the data casting process more
+          automatic, I used freezed to generate corresponding code for models.
+          My request and response classes are structured as follows:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh5.googleusercontent.com/b7SPkZ5IYgYmP15hERjqJThHBgubh28s4ZQasmOYQKatMITI9nR3VEXSLc-fzSuaT3OtPIGkq3ggBiZX9zTQpdxkDhsqQUOgLUycvn4GKw1Bi4_HLOuwg4kebcaYi16ap0dvd1ARfGVeSvd43sD89LY"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">4. Implementing repositories.</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          This article is already quite lengthy, so I'll leave it here and
+          handle those topics along with the repository interface in the next
+          article. In that section, I will explain how to automatically cast
+          data to the desired objects within the repositories.
+        </p>
+        <!-- /wp:paragraph -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Tasks</a></li>
+          <li><a href="">II. The tasks that need to be handled.</a></li>
+          <li><a href="">III. Detailed processing</a></li>
+          <li>
+            <a href=""
+              >1. Implementing various environments, going from DEV -> SIT ->
+              UAT -> PROD.</a
+            >
+          </li>
+          <li>
+            <a href=""
+              >2. Implementing the base network to make API calls and interact
+              with the backend</a
+            >
+          </li>
+          <li>
+            <a href="">3. Implementing models using auto-generated code.</a>
+          </li>
+          <li><a href="">4. Implementing repositories.</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Tasks</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >II. The tasks that need to be handled.</a
+          >
+        </li>
+        <li><a href="" onclick="hideTOC()">III. Detailed processing</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >1. Implementing various environments, going from DEV -> SIT -> UAT
+            -> PROD.</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >2. Implementing the base network to make API calls and interact
+            with the backend</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >3. Implementing models using auto-generated code.</a
+          >
+        </li>
+        <li>
+          <a href="#" onclick="hideTOC()">4. Implementing repositories.</a>
+        </li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

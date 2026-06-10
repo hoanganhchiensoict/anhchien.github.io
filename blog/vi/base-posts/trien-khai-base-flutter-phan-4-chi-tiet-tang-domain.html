@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Triển khai Base Flutter - Phần 4: Chi tiết - Tầng Domain</title>
+    <meta
+      name="description"
+      content="Xử lý các business logic trong ứng dụng chứa trong use cases, liên kết với tầng Data qua các interface. Và triển khai việc tự động generate model"
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-4-chi-tiet-tang-domain.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-4-chi-tiet-tang-domain.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-4-details-domain-layer.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Base</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-1-boi-canh.html"
+              >Phần 1: Bối cảnh</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-2-kien-truc-tong-the.html"
+              >Phần 2: Kiến trúc tổng thể</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-3-chi-tiet-tang-data.html"
+              >Phần 3: Chi tiết - Tầng Data</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-4-chi-tiet-tang-domain.html"
+              >Phần 4: Chi tiết - Tầng Domain</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-5-tang-presentation.html"
+              >Phần 5: Tầng Presentation</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-6-mo-rong.html"
+              >Phần 6: Mở rộng</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Triển khai Base Flutter - Phần 4: Chi tiết - Tầng Domain</h1>
+        <img
+          src="../../../pictures/blog/flutter_base/flutter_base4.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Nhiệm vụ</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Nhiệm vụ của tầng này chính là xử lý các business logic trong ứng dụng
+          chứa trong use cases. Nó liên kết với tầng data dựa theo interface cho
+          repositories
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/AkQo81T79KP9V7hKlK-6-IBBuvSYVCm10fx1MAieeDJwTxyCE-at7UUU3G1hrHXSK5bcd3DEdbjxJKx2PoTaykvU9C0jz8TQ9N2ceyi5fQ4iu-S-UljwQAnV6IW1cLNqx4q2sgnneuJO6rrMVMd8Ojw"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II. Các công việc cần xử lý</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>Tương ứng với hình vẽ trên, ở tầng Domain này chúng ta sẽ có:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Triển khai use cases</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Triển khai entities</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Triển khai interface repositories, xử lý việc tự động cast object
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">III. Chi tiết xử lý</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1. Triển khai Use cases</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Nhiều bạn có thể thắc mắc rằng, trong bloc pattern thì bloc cũng đã
+          chứa những xử lý logic tại đây, như vậy chúng ta đâu cần phải có thêm
+          use cases để xử lý chứ? Nhưng đó là 1 sai lầm nhỏ, do việc đánh đồng
+          giữa xử lý business logic với xử lý presentation logic ở mức tương tác
+          giữa người dùng với các feature đó. Việc phân biệt được 2 logic riêng
+          biệt này sẽ giúp chúng ta tái sử dụng code ở use cases rất tuyệt vời.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Một ví dụ nhỏ để minh họa cho tác dụng của use cases là mình có logic
+          logout tài khoản, ở đây mình phải thực hiện các công việc như: Xóa các
+          thông tin lưu trữ về người dùng, hủy đăng ký fcm. Và bạn thử nghĩ xem
+          biết đâu rằng trong ứng dụng của mình có 2 nơi có thể bấm logout để
+          thoát đăng nhập: 1 là ở trang profile, 2 là ở trang chủ có icon cá
+          nhân bấm vào thì hiện lên dialog và cũng có nút cho phép logout. Nếu
+          gặp phải trường hợp như này bạn sẽ thấy thật đơn giản khi có thể tái
+          sử dụng 1 hàm xử lý LogoutUseCases duy nhất.Một UseCases luôn được
+          định nghĩa rõ ràng đầu vào và đầu ra, chính vì thế nó cũng rất dễ dàng
+          để có thể kiểm thử tại đây.<img
+            width="543"
+            height="316"
+            src="https://lh4.googleusercontent.com/5rIcGaGQgnUc4TKSo8GexjhhwKb_1QhBs0BLCjAKbdmxVWrKSgzwJ-oDWJhvik0LwwqENeOoNXYaAIXG4I6lEVB15nHtuZcqPsMOh3wfz0d7w8kbceDQodpbnwb_cXwjz9ZT0SZkURDBBH5hqMt5Pzc"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2. Triển khai entities</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          3. Triển khai interface repositories, xử lý việc tự động cast object
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Tiếp theo là việc hoàn thiện cho repositories mà mình đã hứa với các
+          bạn là để lại cho phần này. Tầng domain chỉ chứa các interface cho
+          repo còn việc thực thi chúng thì nằm ở tầng data. Và việc quan trọng
+          nhất ở đây mà mình cần xử lý chính là việc tự động cast được về đúng
+          kiểu dữ liệu cho data được nhận về từ remote data source. Như khi bạn
+          thực hiện login, dữ liệu cuối cùng mà bạn mong muốn được nhận được sau
+          khi login thành công rõ ràng phải là LoginResponse (chứa id, token, …)
+          chứ ko phải chỉ là 1 object dynamic nữa. Để cho việc này được tự động
+          hơn thì chúng ta cần phải làm gì?
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Để giải quyết được việc đó, chúng ta có thể sử dụng Generic types
+          trong Flutter. Mình tạo ra 1 object là DataResponse là data đã qua xử
+          lý việc tự động cast object mà repositories trả về, tương tự như
+          ServiceResponse và chỉ khác là dữ liệu thành công đã tự động có kiểu
+          trả về tương ứng.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/kv7oWItpFe86sfyBltMuhlVTcAvkJOdPhy4kumrydAmL7Erm9MdFM5Y6pYbkJPcZ10FJ6_OLt0DEeAj0dCTEdf-f6pizIk5jGapUnsVl_qUqvX_nBggzGXYENsndkr1t_tR4RuQijq8FTpjoxnZOVp4"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Điều quan trọng là hàm tự động chuyển đổi kiểu dữ liệu kia hoạt động
+          như thế nào? Rất đơn giản thôi, chúng ta sẽ thường có các dạng dữ liệu
+          nhận về khi call api:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Trả về dạng đối tượng: {key: value}</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Trả về dạng mảng đổi tượng: [1, 2, 3], [“a”, “b”], [{key: value},
+            {key: value}]
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Api trả về dạng dữ liệu: true/false, number, string</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh5.googleusercontent.com/9UYJ-DFtbr7fzUvSCVhkSZbC5SIS7r2ldXw_9z78nBQDAADRph_tg-DEuFQDiXeZ6ZV2GNHQB0xGLG2uUHmGBJhc3QmXfXFmcTxjbYjXxqZrjO7mz-1GIXXSJWATCuih_K8pXtjUGaOYQlTrBx5pAqY"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Như vậy là đã hoàn thành xong việc tự động cast dữ liệu, lúc này
+          repositories sẽ trông như thế này:<img
+            src="https://lh5.googleusercontent.com/VPm0r_6oQlmZFHXisPr-be-xDSipvVfTNwUcbj9UdQytkaF17MKWIKVCo7IF6WxiJr2GTOoRPD7SCy9rAsSz7sjHmQSVupA89ZF59Z67CZolYsGtcblEeMJEfNgKGlhGPymBpAOgioLliw3SNUOjVrA"
+            width="538"
+            height="351"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Nhiệm vụ</a></li>
+          <li><a href="">II. Các công việc cần xử lý</a></li>
+          <li><a href="">III. Chi tiết xử lý</a></li>
+          <li><a href="">1. Triển khai Use cases</a></li>
+          <li><a href="">2. Triển khai entities</a></li>
+          <li>
+            <a href=""
+              >3. Triển khai interface repositories, xử lý việc tự động cast
+              object</a
+            >
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Nhiệm vụ</a></li>
+        <li><a href="" onclick="hideTOC()">II. Các công việc cần xử lý</a></li>
+        <li><a href="" onclick="hideTOC()">III. Chi tiết xử lý</a></li>
+        <li><a href="" onclick="hideTOC()">1. Triển khai Use cases</a></li>
+        <li><a href="" onclick="hideTOC()">2. Triển khai entities</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >3. Triển khai interface repositories, xử lý việc tự động cast
+            object</a
+          >
+        </li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bài 6: Quản lý state với Cubit</title>
+    <meta
+      name="description"
+      content="Quản lý state với Bloc Cubit, chia tách các class theo từng nhiệm vụ độc lập, tối ưu trong quá trình xây dựng mã code và bảo trì"
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/vi/demo-posts/bai-6-quan-ly-state-voi-cubit.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/demo-posts/bai-6-quan-ly-state-voi-cubit.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/demo-posts/part-6-state-management-with-cubit.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Demo</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/demo-posts/bai-1-tong-quan-demo-co-ban.html"
+              >Bài 1. Tổng quan demo cơ bản</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/demo-posts/bai-2-bat-dau-xay-cau-truc.html"
+              >Bài 2. Bắt đầu - xây cấu trúc</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/demo-posts/bai-3-trien-khai-ui-man-homescreen.html"
+              >Bài 3: Triển khai UI màn HomeScreen</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/demo-posts/bai-4-xu-ly-networking-lay-du-lieu-that.html"
+              >Bài 4. Xử lý networking lấy dữ liệu thật</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/demo-posts/bai-5-do-du-lieu-that-len-giao-dien.html"
+              >Bài 5: Đổ dữ liệu thật lên giao diện</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/demo-posts/bai-6-quan-ly-state-voi-cubit.html"
+              >Bài 6: Quản lý state với Cubit</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Bài 6: Quản lý state với Cubit</h1>
+        <img
+          src="../../../pictures/blog/flutter_demo/flutter_demo6.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:paragraph -->
+        <p>
+          Trong series Demo cơ bản này, mình đã giới thiệu và demo các phần như
+          UI, Quản lý state cơ bản, điều hướng và truyền dữ liệu, networking.
+          Còn 1 phần mình muốn giới thiệu nữa đó chính là quản lý state với Bloc
+          Cubit.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">
+          I.Tại sao cần quản lý state theo cách nâng cao hơn?
+        </h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Rõ ràng ở trang HomeScreen, chúng ta chỉ sử dụng setState cơ bản, giao
+          diện vẫn đủ đáp ứng. Vậy tại sao cần phải quản lý state theo 1 cách
+          khác?&nbsp;
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Nhìn vào việc quản lý state ở màn HomeScreen chúng ta có thể nhận
+          thấy: Toàn bộ logic xử lý, và giao diện đều trong cùng 1 class, cấu
+          trúc như vậy rõ ràng là ko sạch đúng không. Việc chỉ sử dụng setState
+          chúng ta hoàn toàn có thể xây dựng được mọi ứng dụng, nhưng logic cho
+          các ứng dụng thì đa phần rất phức tạp, nên nếu có thể tách biệt giữa
+          logic và hiển thị, rõ ràng cấu trúc lúc đó sẽ rất sạch. Bloc cubit sẽ
+          giúp chúng ta đáp ứng được việc đó, toàn bộ logic xử lý dữ liệu lúc
+          này đều được đẩy về cho Cubit xử lý và cập nhật lại state, HomeScreen
+          chỉ việc thực hiện vẽ giao diện tương ứng với state.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II.Tiến hành refactor lại HomeScreen</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Add lib
+          <a href="https://pub.dev/packages/flutter_bloc"
+            >https://pub.dev/packages/flutter_bloc</a
+          >
+          và
+          <a href="https://pub.dev/packages/bloc"
+            >https://pub.dev/packages/bloc</a
+          >&nbsp;
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/JKO-k8iyCfeu56TAx1zgeCy1mw8x0Xt0UTGQnmEFeFTahg4nx3VrAsEduYeox-n7Ldj2sUZtY6-QX2ASixgMZMlKJ-X3-FiHfBnubQ-fgqXBMcI6i1j3hZnVcoxxAmONKbOgw9H5vNTx66n9HoP5L-w"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Tiến hành tách các class theo mô hình trên ta có</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/QD45XnhArHJVQXpBQahv1_2p5K77ONfgIFynLzgBzx2OvWUf4zjs1sRiYmFcw7thr5HbyhZe5O_Xl9QcbqcYJbOm3YAduHalP_bG60ohyiyUFvTZw3O_v6mS7qNsA8UHGTEU4eKc25znl8h4skYp7v4"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1.State</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          HomeState thể hiện cho Data là class chứa các state của màn home, tất
+          cả các state của màn home chúng ta sẽ thêm ở đây.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/U7kQQizrOFmifbu6u7TJl3sVIMkA_YbdQeQaLj8830o4-5zmBzCBXq72IfVqXJQMfUnvRGflRfKg5WWUueZQkBYwDFi8Dms81eACWGHt4IHprL8QyAfcl0aNYkjmYkfM4ljjBVs8Bz5EcP2v1zZ7TtI"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2.Cubit</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          HomeCubit sẽ chứa tất cả các logic của HomeScreen, tiến hành chuyển
+          đổi phần logic lấy danh sách câu hỏi sang cubit chúng ta có:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/15nfLSubLR4BvWMyc8a2T_qxZB111jwvw3s0R0VTpy4Rqwg7Vq4LqXz7osdPlgPo8cnciZduzCCf0wGe8kYlJKiJmTviIltFAMT6ghhrKS2OWgLAWhPEwElQYoyaWyGF3Zh70AmYm6gU6qV4uSIUFXM"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">3.UI</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Dữ liệu và Logic cho giao diện đã đủ, giờ update nốt màn HomeScreen để
+          kết nối nào
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/dOnHCzz6qz5kchxUe5nTEANRHfVCZS2bQLo8TDizCCUO5ls995wCxlni9u7G9qjnNmjuq-57qeiKgN-cn4VTWiC7zUztKuuX_16rLlyJ_EaJM4AD4XToMPJkRvlQ9DjCfLBE54b18S6H9vIxKkrRaVM"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>Ở trên chúng ta có&nbsp;</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            BlocProvider: Đây là Widget cung cấp 1 instance của Bloc cho các
+            Widget con chứa trong nó
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            BlocBuilder: là Widget dùng để xây dựng UI dựa trên state của Bloc,
+            khi state thay đổi BlocBuilder sẽ tái xây dựng UI để phản ánh trạng
+            thái mới
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            HomeCubit()..getListQuestion(): Cubit được khởi tạo và gọi vào hàm
+            getListQuestion 1 lần duy nhất để lấy về danh sách câu hỏi.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">III.Tổng kết</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Như vậy là các class đã được tách biệt hoàn toàn: HomeScreen chỉ chứa
+          UI. HomeCubit xử lý các Logic và update lại HomeState. Nhưng có 1 điều
+          nhỏ mà mình chưa được hài lòng, đó là ở hàm copyWith trong HomeState.
+          Với những ứng dụng lớn hơn, chứa nhiều trạng thái, thì hàm copyWith sẽ
+          rất lớn, và dev sẽ nhận thấy việc các dòng code bị lặp rất nhiều.
+          Nhưng các bạn yên tâm, chúng đều có cách để xử lý, đó chính là việc tự
+          động generate code với
+          <a href="https://pub.dev/packages/freezed">freezed</a> mà mình có giới
+          thiệu ở series Base Flutter.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Trong suốt series mình đã triển khai thực tế 1 màn hình nhỏ, phần còn
+          lại nhờ các bạn tiếp tục tự triển khai để có thể hoàn thiện được ứng
+          dụng. Ở series này, mình chỉ tập trung vào giải quyết các vấn đề chính
+          đủ để cho các bạn newbie hiểu và có thể tiếp tục tự triển khai tiếp.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Cảm ơn các bạn</p>
+        <!-- /wp:paragraph -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li>
+            <a href="">I.Tại sao cần quản lý state theo cách nâng cao hơn?</a>
+          </li>
+          <li><a href="">II.Tiến hành refactor lại HomeScreen</a></li>
+          <li><a href="">1.State</a></li>
+          <li><a href="">2.Cubit</a></li>
+          <li><a href="">3.UI</a></li>
+          <li><a href="">III.Tổng kết</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >I.Tại sao cần quản lý state theo cách nâng cao hơn?</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >II.Tiến hành refactor lại HomeScreen</a
+          >
+        </li>
+        <li><a href="" onclick="hideTOC()">1.State</a></li>
+        <li><a href="" onclick="hideTOC()">2.Cubit</a></li>
+        <li><a href="" onclick="hideTOC()">3.UI</a></li>
+        <li><a href="" onclick="hideTOC()">III.Tổng kết</a></li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

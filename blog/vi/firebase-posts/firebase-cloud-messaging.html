@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Firebase Cloud Messaging</title>
+    <meta
+      name="description"
+      content="Kết Nối Hiệu Quả: Hướng Dẫn Sử Dụng Firebase Cloud Messaging (FCM) để Tối Ưu Hóa Gửi và Nhận Thông Báo trong Ứng Dụng Của Bạn!"
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-messaging.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-messaging.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/firebase-posts/firebase-cloud-messaging.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Firebase</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/kham-pha-suc-manh-cua-firebase.html"
+              >Khám Phá Sức Mạnh của Firebase</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-remote-config.html"
+              >Firebase Remote Config</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-messaging.html"
+              >Firebase Cloud Messaging</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-authentication.html"
+              >Firebase Authentication</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-firestore.html"
+              >Firebase Cloud FireStore</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-cloud-storage.html"
+              >Firebase Cloud Storage</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-realtime-database.html"
+              >Firebase Realtime Database</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-analytics.html"
+              >Firebase Analytics</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/firebase-posts/firebase-distribution.html"
+              >Firebase Distribution</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Firebase Cloud Messaging</h1>
+        <img
+          src="../../../pictures/blog/firebase/firebase3-fcm.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Tổng quan</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Firebase Cloud Messaging (FCM) là một dịch vụ của Firebase được cung
+          cấp bởi Google để hỗ trợ việc gửi thông báo và tin nhắn từ máy chủ đến
+          các thiết bị di động, ứng dụng web và thiết bị khác.&nbsp;
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Kiến trúc FCM:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <img
+            width="624"
+            height="351"
+            src="https://lh7-us.googleusercontent.com/SA5i0MS3l8Ba6WDaOPIRV5iHpHTBCvJDZf5G-v_ckT52OR54slU1AlLp3Xdl967VoC43PmgBm4PlnHGiT14WhELzEVBlgtH2RpvBCEOp6BgAQasREcOq_m1ls8kS9HYTOISxpC9r2f6gdaIJCUPTolI"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Tóm tắt về cách FCM hoạt động</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <img
+            width="624"
+            height="451"
+            src="https://lh7-us.googleusercontent.com/5yAu5P0_vQg2pSN0V6mCjbp9AmXtONybxZuyPKxDezKXSPd5J3p_WdoAjnogI8ZE3R6Z4DNRQq5wY7_A17z8z_JLGtUL4O3or9X1pMBzs_vOfCvAfIEcS9P80uoBW9U1WtR5dgkGf2D-5b6I8lVSxEw"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Đăng ký thiết bị:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Khi người dùng cài đặt ứng dụng có gắn SDK Firebase trên thiết bị di
+            động hoặc trang web, thiết bị sẽ đăng ký với FCM.
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Firebase sẽ tạo một token định danh duy nhất cho thiết bị này.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Gửi token đến máy chủ:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Token được gửi từ thiết bị đến máy chủ của ứng dụng, nơi nó được lưu
+            trữ cho việc sử dụng sau này.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Gửi thông báo từ máy chủ:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Khi ứng dụng máy chủ muốn gửi thông báo đến các thiết bị đã đăng ký,
+            nó sẽ sử dụng API của FCM để gửi thông điệp cùng với danh sách các
+            token thiết bị mục tiêu.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>FCM đưa thông báo đến thiết bị:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            FCM sẽ nhận thông điệp từ máy chủ và chuyển nó đến tất cả các thiết
+            bị đăng ký.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Thiết bị xử lý thông báo:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Thiết bị nhận được thông báo từ FCM hiển thị thông báo đó cho người
+            dùng.
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Các ứng dụng của FCM không chỉ giới hạn trong việc gửi thông báo, mà
+          còn có thể được tích hợp để thực hiện các tác vụ như đồng bộ dữ liệu,
+          xác thực người dùng, và nhiều tính năng khác để cải thiện trải nghiệm
+          người dùng trên nền tảng đa dạng.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Chú ý trong việc quản lý FCM token, nó sẽ thay đổi trong các trường
+          hợp sau:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Ứng dụng được khôi phục trên thiết bị mới</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Ứng dụng được xóa/cài đặt lại</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>User chủ động xóa dữ liệu app</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II. Tích hợp với Flutter</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Tiếp tục với project demo ở bài trước, chúng ta thêm thư viện vào
+          project flutter
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>flutter pub add firebase_messaging</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>Requesting permission</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Mở thông báo hỏi quyền nhận notification khi khách hàng mở app lên:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+NotificationSettings settings = await messaging.requestPermission(
+
+&nbsp;&nbsp;alert: true,
+
+&nbsp;&nbsp;announcement: false,
+
+&nbsp;&nbsp;badge: true,
+
+&nbsp;&nbsp;carPlay: false,
+
+&nbsp;&nbsp;criticalAlert: false,
+
+&nbsp;&nbsp;provisional: false,
+
+&nbsp;&nbsp;sound: true,
+
+);
+
+print('User granted permission: ${settings.authorizationStatus}');</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Sau khi khách hàng cho phép nhận notification, ứng dụng có thể xử lý
+          được các message gửi tới với các trường hợp như sau
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1.Foreground messages</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Foreground là trạng thái ứng dụng đang mở, người dùng đang xem, đang
+          sử dụng. Để nghe tin nhắn trong khi ứng dụng của bạn ở Foreground,
+          lắng nghe onMessage:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+
+&nbsp;&nbsp;print('Got a message whilst in the foreground!');
+
+&nbsp;&nbsp;print('Message data: ${message.data}');
+
+&nbsp;&nbsp;if (message.notification != null) {
+
+&nbsp;&nbsp;&nbsp;&nbsp;print('Message also contained a notification: ${message.notification}');
+
+&nbsp;&nbsp;}
+
+});</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Truy cập vào console -&gt; Vào Messaging -&gt; Tạo test message như
+          sau
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/vhDBPClPogCyW-VZbjRJajJXUXHhe6OVRrY-JqdvzVhNdR6xbzNrn2EQtyhmyu4P-ux9DeB_jxalN8tt52CQxL3Wk6vGuZbmrrWmpIj4X8sOPOZJIdNfwRaH6Rd9zUFlEIXGaLlGTKxKLvS0n3MBqx0"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Send xuống device chúng ta sẽ nhận được dữ liệu tương ứng trong
+          onMessage
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/6dkpLVxXC2te-1ixeCP41g7ahGVlNNnF62KdaQad1ezIBfUMK3h96CMR2400B6pVqpWq8dee1dl4fiCD5epBs_hk4yWhlYEehOxFK-999-NB7YfbjvQBIWEOyWrWsY4sxilTIfzSPLeNRJ_zUHcnSSM"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">2.Background messages</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Là trạng thái ứng dụng đang ở nền (Khi ứng dụng đang được sử dụng mà
+          người dùng nhấn phím home, hoặc chuyển sang dùng ứng dụng khác). Sử
+          dụng onBackgroundMessage để nhận được message trong trường hợp này:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/k0BPKHT684h0l4Lr-Kp4l2_4bK9msyByd5njWN8277RRd8uCbr4F7yHP7QIx6E9bu4zXOPSgECbpkMvvLCUHoSkzYD-D5t7ePdkx6ZDH2QwwadDIU8twIz3QBNclNTsngzNo8SnqbBkc_l9BL6Z4MkM"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:code -->
+        <pre
+          class="wp-block-code"
+        ><code>FirebaseMessaging.<em>onBackgroundMessage</em>(FCM.<em>firebaseMessagingBackgroundHandler</em>);</code></pre>
+        <!-- /wp:code -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Khi ẩn app xuống background và bắn noti từ console chúng ta nhận được
+          notification thành công với log:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/I1T6CoM5IEXU1CJY5E9vAg611Sj6YLzmd5ftTmWBt3BLZIsXFvlW9V6kyAycKmR2ST_ooDW1MnN7c8H6mygajjRv_krFSiIrhlxNFn9xQfFPK0__UevFKKKrz34lUIu9leC8FaN1gLNBG83xb6VivLE"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">3. App Killed</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Khi app kill chúng ta không thể nhìn được log như 2 trường hợp trên,
+          thay vào đó notification sẽ hiển thị ngay tại notification center trên
+          thiết bị như sau:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/4cJtIKp0e3rEoTM9v-VcX0whp3hCFEPQRznDF6xj3OpKfxXaidbcwVu_CEFsmYNk7N1lOd4c8lJNmiPSIqUtBdO08ADCyDJA_b6KsZPLOLAa_mB916-abaZEahiQMj24gHukhZnd7MisvGODYjj-pro"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Trường hợp debug không nhận được noti khi app kill, các bạn có thể
+          truy cập và kiểm tra thêm theo hướng dẫn:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <a
+            href="https://stackoverflow.com/questions/57054706/flutter-fcm-is-not-working-when-app-is-closed"
+            >https://stackoverflow.com/questions/57054706/flutter-fcm-is-not-working-when-app-is-closed</a
+          >
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <a href="https://github.com/firebase/flutterfire/issues/9685"
+            >https://github.com/firebase/flutterfire/issues/9685</a
+          >
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Chú ý:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Đối với iOS, truy cập vào Project Settings -&gt; Chọn Cloud Messaging
+          -&gt; Upload APNs certificates thì ứng dụng mới có thể nhận được
+          notification, ngoài ra notification chỉ nhận được trên thiết bị thật.
+        </p>
+        <!-- /wp:paragraph -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Tổng quan</a></li>
+          <li><a href="">II. Tích hợp với Flutter</a></li>
+          <li><a href="">1.Foreground messages</a></li>
+          <li><a href="">2.Background messages</a></li>
+          <li><a href="">3.App Killed</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Tổng quan</a></li>
+        <li><a href="" onclick="hideTOC()">II. Tích hợp với Flutter</a></li>
+        <li><a href="" onclick="hideTOC()">1.Foreground messages</a></li>
+        <li><a href="" onclick="hideTOC()">2.Background messages</a></li>
+        <li><a href="" onclick="hideTOC()">3.App Killed</a></li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Part 5: Display Real Data on the UI</title>
+    <meta
+      name="description"
+      content="Complete the interface with real data fetched from the API. Implement basic navigation between screens and pass necessary data."
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/en/demo-posts/part-5-pouring-real-data-onto-the-ui.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/demo-posts/part-5-pouring-real-data-onto-the-ui.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/demo-posts/bai-5-do-du-lieu-that-len-giao-dien.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Demo</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-1-overview-of-basic-demo.html"
+              >Part 1. Overview of Basic Demo</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-2-getting-started-building-the-structure.html"
+              >Part 2. Getting Started - Building the Structure</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-3-implementing-the-ui-for-the-homescreen.html"
+              >Part 3: Implementing the UI for the HomeScreen</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-4-handling-networking-to-retrieve-real-data.html"
+              >Part 4. Handling Networking to Retrieve Real Data</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-5-pouring-real-data-onto-the-ui.html"
+              >Part 5: Display Real Data on the UI</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/en/demo-posts/part-6-state-management-with-cubit.html"
+              >Part 6: State management with Cubit</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Part 5: Display Real Data on the UI</h1>
+        <img
+          src="../../../pictures/blog/flutter_demo/flutter_demo5.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">
+          I.Complete the Widget representing one question in the list
+        </h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          In the previous section, we had a Widget for each question, which is
+          QuestionMainWidget. Now, let's proceed to fill in the complete data
+          for it.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>To summarize the analysis from the previous tutorial, we have:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/HfKafYaiRxXo7j32_Z6XHtVSCh2ssh1s5OqWCJdnpQFMz0o-d_rZPvQi5cXZpHTC9jpUXZsPdLosBCzN-oJqYJYpq3Td9mKkGNDF0RsQ1iRA-EnJkMVAzf81Zhio9e1t8C7HXkhU4trYiGZVNNWaL8o"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/KonBqr2jWvthwdP3QBaLSPTGCX5ry6xJFy0lyimEuzZ-IFG3zawh-MD2CuJLMo9LiorvRrr9Q87Sc5NJaGirToVglI-5x97gXVlDX3RtIfPl_uJzIX2iHgJxpvzQ1DL_9xCdop_qPKmVEgPLw8U-GBo"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>QuestionMainWidget will contain:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Background image</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Thumbnail image displaying the question</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Question number with the case of a correct answer</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Lock icon for unanswered questions</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          The background image and the number "1" have been temporarily drawn;
+          now, we need to display the thumbnail for the question and the
+          corresponding question number/lock icon. To display the complete
+          QuestionMainWidget, it needs to receive the input data as
+          QuestionModel and the locked/unlocked status.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/MteFj9dudyjB07khPhysSiAWnzAUqydVXVUJFT6N60k5xDjrZTVdDz3QFwveVZ6xbXXTha7dGl8mQNyV7LpOirrCFOUi2V1q1RjNRJJa9IPn8hJjcACkwhGHfutwwXSNvrrGjk00acB0421Q_Vce4KE"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Adjust the Widget displaying the list of questions on the HomeScreen
+          and pass in the corresponding data. We will temporarily fake the
+          isLock field as false/true to test QuestionMainWidget. Also, set the
+          childCount to the correct value listQuestion.length to display the
+          correct and sufficient number of questions.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/geezOL6YE1JKTEcCd9R4qU1ve5w7mWb6RHbNcL-ArPizDKnX2DcK8e81wFTGFkR5KCdtLO5VxnzzanM06War6EPp0-wa-6Cwps4xymgnH6nam3w2B0gUBSmHSZL5rymTHNVmfPg-MLhvGzCxMYsUYD4"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          To display the thumbnail for the question, we will load the image from
+          the picture field in QuestionModel using cached_network_image (<a
+            href="https://pub.dev/packages/cached_network_image"
+            >https://pub.dev/packages/cached_network_image</a
+          >).
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/__AKLC-h9oCLmhYxQ8JA4opdImumyisTljsHHua9V8CZ5aNT9XPKeZMxyKyJnR_eL0H5tPAIjBxCk1d_FoB7NW_-cvBSB2RIf7ihHqnbiZLVkDmqKwjlkUVrotMoK7NkWYAH-obfZ0n6lssFOontxv8"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Corresponding to the isLock data passed in as false/true, we have the
+          result:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <img
+            width="165"
+            height="359"
+            src="https://lh7-us.googleusercontent.com/h8wb5XEEmMxXEjGmeQnddJ9m3BvDzTC60kHGzyAD3vQ9lWaf1-wlpahsR3PHt2NBE0OkWX-mpAYLJFxcFuRW_1CfJaENXUPU9QOxScqoC6L1r7AkbPqWPJ98fRjMZWq5QWmF6kPgnc7rMqmkvJ5QZAw"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <img
+            src="https://lh7-us.googleusercontent.com/p1KiSfbM9nmrbiiUVpPMrkEav5Z32Vl9J4TZ0jkDEBnL69J2BJaKGgZZni28aBVHEGaxQFOX1lYC5Gsrnrcdou7l6AT2x9oSI68DQJDA3RhcaUpKr090e3qrlZV8y1TbCj1g2-Nr-88xkOFELD47Nq8"
+            width="162"
+            height="357"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>That completes the basic structure of the HomeScreen.</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">
+          II.Navigation and Passing Data to the Detail Screen
+        </h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          After clicking on a question, we will navigate to the detail
+          screen.The DetailScreen has been defined in the RouteGenerator, now we
+          will navigate to it using Navigator and pass the corresponding
+          selected question data.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>In DetailScreen, we add DetailArgs containing QuestionModel,</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/fryiXpkBR1Aj7O9jA_PC95TOBYnPbDuyOAGjQrHL5wXOvysvUwXB3Dcz8RIy598COmb6IX9rMHdqKDls_JRvBdRChq1mDioVTO28HKbFN1jb5heVR5CEGCljNicdUbgwvMZjpvWoNRSlxjWOx-xHYec"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>The RouteGenerator also adds arguments for DetailScreen:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/k02xSXKxjlpDh8RAIlAMy3XJMPOICCuA4fA5C7Omq1IIh6zLyFema3jRi1zS3zBM7D4kpMbYeeKmDB-uJjy2VUFmnSbe-dUGeRX7WylyjkfnRUiD8zxF-r-084PE5-OgRbCG8kqZlGVoh6P-sUmoGL4"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          And in QuestionMainWidget, handle the onPressDetail() function to
+          navigate and pass data to the new screen:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh7-us.googleusercontent.com/GZkLacJWCv9lqapzfVP5TFfmB9lGxqaOq7M5v8sUI6tIImyoGRBo_dCJ0hvmR12tsfJQzcLRe57s1mj9C7tWLesS1-WCA2l05op-BPpkbdAqn57ukedsyCbDjy8_S5NddrWxMfgxjdfPjob1roEI7kk"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          So that completes the process of navigation and data passing with
+          Navigator.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">
+          III.Analyze the UI of the Detail Screen
+        </h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          <img
+            width="259"
+            height="426"
+            src="https://lh7-us.googleusercontent.com/ndb-D1SIvs4FPTfU6OhSApAHOpmEOTaGYhHaLuHFUBiRHQrE1ZOV4ir6kkb_RbO4eDrq_mLwNrSDelNOfrSYrjArPgJ3d4Qgn_xGOH3mFj-txkEJeoeMb3k6CZ4xRdJ26_UgrbYHTSpSpmyTHFVuBBM"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Looking at the UI, we can break it down into general Widgets as
+          follows:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Background image at the bottom</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            HeaderWidget containing the Back icon and the title displaying the
+            question:
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Widget displaying the blackboard</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Widget displaying the question on the blackboard</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Widget displaying the answer, clear button, and check answer button
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Widget displaying the list of buttons</li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          From here, you can implement the corresponding UI in Flutter based on
+          the UI knowledge you have
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">IV.Summary</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          In this tutorial, we have completed the UI on the HomeScreen with real
+          data fetched from the API. We learned how to navigate between screens
+          and pass necessary data.
+        </p>
+        <!-- /wp:paragraph -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li>
+            <a href=""
+              >I.Complete the Widget representing one question in the list</a
+            >
+          </li>
+          <li>
+            <a href="">II.Navigation and Passing Data to the Detail Screen</a>
+          </li>
+          <li><a href="">III.Analyze the UI of the Detail Screen</a></li>
+          <li><a href="">IV.Summary</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >I.Complete the Widget representing one question in the list</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >II.Navigation and Passing Data to the Detail Screen</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >III.Analyze the UI of the Detail Screen</a
+          >
+        </li>
+        <li><a href="" onclick="hideTOC()">IV.Summary</a></li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

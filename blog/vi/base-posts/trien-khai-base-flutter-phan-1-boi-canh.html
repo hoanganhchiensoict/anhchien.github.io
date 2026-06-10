@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Triển khai Base Flutter - Phần 1: Bối cảnh</title>
+    <meta
+      name="description"
+      content="Xác định những thứ quan trọng cần phải có trong base: Kiến trúc, quản lý state, base network, navigator, bảo mật, đa ngôn ngữ,..."
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-1-boi-canh.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-1-boi-canh.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-1-why.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Base</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-1-boi-canh.html"
+              >Phần 1: Bối cảnh</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-2-kien-truc-tong-the.html"
+              >Phần 2: Kiến trúc tổng thể</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-3-chi-tiet-tang-data.html"
+              >Phần 3: Chi tiết - Tầng Data</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-4-chi-tiet-tang-domain.html"
+              >Phần 4: Chi tiết - Tầng Domain</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-5-tang-presentation.html"
+              >Phần 5: Tầng Presentation</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-6-mo-rong.html"
+              >Phần 6: Mở rộng</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Triển khai Base Flutter - Phần 1: Bối cảnh</h1>
+        <img
+          src="../../../pictures/blog/flutter_base/flutter_base1.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Chia sẻ bối cảnh</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Trải qua nhiều năm làm việc trong mảng lập trình Mobile, nhưng cho tới
+          hiện tại mình cũng chưa có đóng góp được cho cộng đồng điều gì. Giờ
+          cũng là lúc mình học cách viết blog để chia sẻ, tiếp tục học hỏi trau
+          dồi kiến thức, đồng thời cũng giúp mình học thêm khả năng viết lách,
+          trau dồi thêm ngôn từ, từ đó giúp mình dần thay đổi thêm.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Tutorial đầu tay này mình xin chia sẻ quá trình mà mình tự học và viết
+          1 base Flutter từ cơ bản tới nâng cao như thế nào.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Mình xin vài phút để chia sẻ bối cảnh:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Ngày trước cty mình xây dựng các ứng dụng hoàn toàn bằng native
+            -&gt; Tốn quá nhiều tài nguyên, nguồn lực để duy trì một team Mobile
+            (gồm cả Android và iOS). Để có thể tối ưu được việc này việc chuyển
+            đổi sang nền tảng khác là điều tất nhiên sẽ xảy ra. Cũng có những
+            câu hỏi xoay quanh về vấn đề hiệu năng, chi phí, con người,... Quyết
+            định cuối cùng chính là Flutter.&nbsp;
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>
+            Vậy tại sao lại là Flutter, mà không phải là một phương án khác? Câu
+            hỏi này có hàng tá các bài so sánh các bạn có thể tìm kiếm trên mạng
+            mà ở đây mình xin phép không đề cập cụ thể. Việc lựa chọn phương án
+            nào phụ thuộc vào đường lối công ty, cũng như tính chất của dự án,
+            từ đó có những kỳ vọng khác nhau và đem chúng lên bàn cân.&nbsp;
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Sau khi chốt xong phương án sử dụng Flutter, tiếp đến là quá trình tìm
+          hiểu, từ lúc bập bẹ làm quen với ngôn ngữ Dart cho tới khi xây dựng
+          base cho dự án. Áp dụng các kinh nghiệm làm về Native và cả React từ
+          trước, mình dành 1 tới 2 tuần tìm hiểu cơ bản về Flutter sau đó đã bắt
+          tay vào việc tiến hành xây dựng base Flutter.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">
+          II. Xác định những thứ quan trọng cần phải có trong base
+        </h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Đầu tiên là những tìm hiểu cơ bản về Flutter, và xác định những thứ
+          quan trọng cần phải có trong base:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list {"ordered":true} -->
+        <ol>
+          <!-- wp:list-item -->
+          <li>Suy nghĩ tới việc làm Flutter theo kiến trúc nào?</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Bài toán quản lý state ra sao?</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Một app cơ bản luôn cần phải kết nối tới Backend -&gt; Cần phải xây
+            khung sườn phần này ra sao (auto gen code models, di)? Cấu hình các
+            môi trường để làm khác nhau như SIT -&gt; UAT -&gt; PROD, cấu trúc
+            như nào trên project?
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Điều hướng giữa các màn hình ra sao?</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Project về mobile thì thông thường sẽ có kết nối tới Firebase -&gt;
+            Triển khai như nào? Và làm sao để cấu trúc được firebase ứng với các
+            môi trường?
+          </li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Lưu trữ các thông tin bảo mật thế nào?</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Đa ngôn ngữ trong app.</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Làm sao để code sạch, gọn hơn?</li>
+          <!-- /wp:list-item -->
+        </ol>
+        <!-- /wp:list -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Đó là các đầu mục cần thiết để hình thành lên cấu trúc của 1 dự án, và
+          trong series này mình sẽ chia sẻ từng phần để cho các bạn mới có thể
+          bắt đầu, các bạn có nhiều kinh nghiệm có thể tham khảo và cho mình xin
+          thêm ý kiến thì càng tuyệt vời hơn nha.&nbsp;
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Trong các bài tiếp theo, chúng ta cùng nhau đi giải quyết từng mục ở
+          trên nhé. Cảm ơn và mong sẽ nhận được sự ủng hộ từ các bạn.
+        </p>
+        <!-- /wp:paragraph -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Chia sẻ bối cảnh</a></li>
+          <li>
+            <a href=""
+              >II. Xác định những thứ quan trọng cần phải có trong base</a
+            >
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Chia sẻ bối cảnh</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >II. Xác định những thứ quan trọng cần phải có trong base</a
+          >
+        </li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Triển khai Base Flutter - Phần 5: Tầng Presentation</title>
+    <meta
+      name="description"
+      content="Tổ chức code theo feature-first, xử lý các exception, navigator trong ứng dụng, triển khai đa ngôn ngữ và các base component chung"
+    />
+    <link
+      rel="icon"
+      href="https://coderealities.com/pictures/logo.png"
+      type="image/x-icon"
+    />
+    <link
+      rel="canonical"
+      href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-5-tang-presentation.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-5-tang-presentation.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://coderealities.com/blog/en/base-posts/implementing-flutter-base-part-5-presentation-layer.html"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-F50VBRS84C"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-F50VBRS84C");
+    </script>
+
+    <style>
+      :root {
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --link: #818cf8;
+        --link-hover: #a5b4fc;
+        --accent: #6366f1;
+        --nav-h: 56px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* ── NAV ── */
+      .post-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        background: rgba(7,7,14,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .post-nav-logo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .post-nav-logo span { color: var(--accent); }
+      .post-nav-back {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .post-nav-back:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── LAYOUT ── */
+      .container {
+        display: flex;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 16px;
+        gap: 0;
+      }
+
+      .sidebar-left,
+      .sidebar-right {
+        width: 22%;
+        padding: 20px;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: fit-content;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 8px;
+        align-self: start;
+      }
+
+      .content {
+        flex: 1;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px 36px;
+        margin: 8px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      h1, h2 { color: #f1f5f9; }
+      h3 { color: #cbd5e1; margin-top: 2rem; }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      ul { padding-left: 1.4rem; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      td, th {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+      th { background: var(--surface2); color: #f1f5f9; }
+      td:first-child { background-color: var(--surface2); }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { color: var(--link-hover); text-decoration: underline; }
+
+      .sidebar-left h3,
+      .sidebar-right h3 {
+        margin-top: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .sidebar-left ul,
+      .sidebar-right ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .sidebar-left li,
+      .sidebar-right li { margin-bottom: 10px; }
+      .sidebar-left a,
+      .sidebar-right a {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: color 0.15s;
+      }
+      .sidebar-left a:hover,
+      .sidebar-right a:hover { color: var(--link-hover); text-decoration: none; }
+
+      /* ── CODE BLOCKS ── */
+      .wp-block-code {
+        background-color: #0d0d1a;
+        border: 1px solid rgba(99,102,241,0.25);
+        color: #e2e8f0;
+        padding: 1.25em 1.5em;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 1.25rem 0;
+      }
+      .wp-block-code code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      code {
+        background: rgba(99,102,241,0.12);
+        color: #a5b4fc;
+        padding: 0.15em 0.45em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+      pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+      /* ── TOC BUTTON (mobile) ── */
+      .toc-button {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1000;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .toc-button:hover { background: #4f46e5; transform: translateY(-1px); }
+
+      .toc-modal {
+        display: none;
+        position: fixed;
+        bottom: 72px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+        border-radius: 12px;
+        padding: 14px 16px;
+        z-index: 1000;
+        width: 260px;
+      }
+      .toc-modal ul { list-style: none; margin: 0; padding: 0; }
+      .toc-modal li { margin: 8px 0; }
+      .toc-modal a { font-size: 0.875rem; color: var(--text-muted); }
+      .toc-modal a:hover { color: var(--link-hover); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 960px) {
+        .sidebar-left, .sidebar-right { display: none; }
+        .content { width: 100%; margin: 0; padding: 20px 16px; }
+        .toc-button { display: block; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 12px 0; }
+        .content { border-radius: 0; border-left: none; border-right: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="post-nav">
+      <a href="../../../../index.html" class="post-nav-logo">Code<span>Realities</span></a>
+      <a href="../../index.html" class="post-nav-back">← Blog</a>
+    </nav>
+    <div class="container">
+      <!-- Sidebar trái -->
+      <div class="sidebar-left">
+        <h3>Flutter Base</h3>
+        <ul>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-1-boi-canh.html"
+              >Phần 1: Bối cảnh</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-2-kien-truc-tong-the.html"
+              >Phần 2: Kiến trúc tổng thể</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-3-chi-tiet-tang-data.html"
+              >Phần 3: Chi tiết - Tầng Data</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-4-chi-tiet-tang-domain.html"
+              >Phần 4: Chi tiết - Tầng Domain</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-5-tang-presentation.html"
+              >Phần 5: Tầng Presentation</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://coderealities.com/blog/vi/base-posts/trien-khai-base-flutter-phan-6-mo-rong.html"
+              >Phần 6: Mở rộng</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div class="content">
+        <h1>Triển khai Base Flutter - Phần 5: Tầng Presentation</h1>
+        <img
+          src="../../../pictures/blog/flutter_base/flutter_base5.webp"
+          alt="Firebase"
+        />
+        <!-- Nội dụng tiếp -->
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">I. Nhiệm vụ</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Nhiệm vụ của tầng này là hiển thị giao diện và tương tác với người
+          dùng.&nbsp;
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh3.googleusercontent.com/w3C8o6OEKEoqwBqBlluAKFsB4rKW6RDeZX9pXlXQPdDKbl63l2X1kJKGCJfmi7PSPnVqMxZyqz819tVCbLQpU0xlWigyNbYYF69_mxSUJEtqapUovpKdGVusRtUIQzClSBoCH_YVImzLLbPVkT8nXkw"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">II. Các công việc cần xử lý</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Ở tầng này ta sẽ tổ chức code theo feature-first, sẽ có các feature
+          bao gồm các bloc, state, widget và chúng được dựng lên thì tùy theo
+          đặc thù của mỗi dự án. Để hoàn thiện nốt base phần này chúng ta có vài
+          đầu việc cần xử lý như sau:
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:list -->
+        <ul>
+          <!-- wp:list-item -->
+          <li>Cấu trúc theo feature-first</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Điều hướng giữa các màn hình</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Show lỗi các exception (ở các tầng dưới) nếu cần trên UI</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>Triển khai đa ngôn ngữ</li>
+          <!-- /wp:list-item -->
+
+          <!-- wp:list-item -->
+          <li>
+            Triển khai các base component (các button, text chung, …), base
+            styles
+          </li>
+          <!-- /wp:list-item -->
+        </ul>
+        <!-- /wp:list -->
+
+        <!-- wp:heading -->
+        <h2 class="wp-block-heading">III. Chi tiết xử lý</h2>
+        <!-- /wp:heading -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">1. Cấu trúc theo feature-first</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh4.googleusercontent.com/L7qcWgyte1ujH5O1YWHSlIE0UhvocOlELXWOzb_dzFLFRxU1rrhx6hg3GTQhbHoQ6d4_IrQlXz0HCviV3CvCdO9m0bfs12IRvRKPRRrp6DCBnhRQe-hDaLLBq6Yk8OMukU-apZFDkdFvmGANrbMNS5A"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Folder presentation chứa các feature tương ứng trong ứng dụng, trong
+          đó thì lại chứa các cấu trúc về bloc: quản lý state, components: chứa
+          các widget mà screen chia nhỏ, các screen đại diện cho các màn tương
+          ứng.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          2. Show lỗi các exception (ở các tầng dưới) nếu cần trên UI
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Ở các tầng Domain/Data sau khi xử lý logic/lấy dữ liệu về tầng
+          Presentation, sẽ có những lỗi gặp phải trong quá trình xử lý này mà
+          chúng ta cần thông báo lên màn hình cho người dùng được biết. Ví dụ
+          như hiện thông báo khi api kết nối thất bại,...&nbsp;
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/3xh6hDWUJMb6AULWgSyvA1l5ZK3KuI9glMUgLzckAjsMjcWIkLu_3IK7uK3Rq5hr9qVquQGbXeYlPNLxC2LDkiyrhUSpfJmypXdxsv1foqgBofORjD1A9VGxVn4XU_SyRMRVkxpbJFQGFrcHMORJcVg"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Mình triển khai extension cho Future, như vậy các hàm Future trong
+          Bloc Cubit sau khi xử lý và trả về lỗi cho screen chỉ cần bắt
+          onCatchError là có thể hiển thị message lỗi tương ứng.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/aEv6nfZEAKkDZFxJXDy9E0deheYcrdeO3M40ENS9ovRcaQjcl22uHhGrM9492LUPPl0T79U8sbuCwkO3uqOScQOneqBg5MSydsYWKsunu-gyp-1g0_xtIJCCYuCRAe07pNrEKesYgnQPc-nB-J8tLRQ"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">3. Điều hướng giữa các màn hình</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Phần này mình sử dụng Navigator được cung cấp sẵn bởi Flutter, khá đơn
+          giản và tiện lợi khi sử dụng
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/9LN-qTcyM3Ag_qialF_egVjRO7lpOpjQCJ9g21LBoYN1lIOizbIkHeJxKp2BGLMQTXGeAJj6mkhh3bGYen56GwcHirLTMdH8BpvfBWiUv-ZCFbsswXEZpGKEfij7igVMS_JKnv14BTekl4WsNazrc88"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Mình tách ra 1 class nhằm mục đích tổng hợp tất cả các màn hình mà ứng
+          dụng có như trên. Và chúng ta chỉ cần khai báo nó trong main với param
+          key onGenerateRouter.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Khi điều hướng mình chỉ chuyển tới các Screen name và params tương
+          ứng:<img
+            width="509"
+            height="53"
+            src="https://lh4.googleusercontent.com/aPT3BpSmrvkd19UkPUPBohNpRhv_-gNkFj4HiH-CxPt4o7E35_iYe0yFHinHqWdntD-jh536s95yQsnjt2BZPREsTPv7i4l6uDBfRDoy3BX93Cfqxvz7wiav9T7_SqkQv3hpszzw4atJyyOLi9Eyw88"
+          />
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">4. Triển khai đa ngôn ngữ</h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Ứng dụng mobile thường cho phép chuyển đổi nhiều ngôn ngữ, nên việc
+          tính trước và implement đa ngôn ngữ trong base là cần thiết. Có rất
+          nhiều lib hỗ trợ cho việc này, cách sử dụng của chúng cũng rất đơn
+          giản và bạn chỉ việc lựa chọn sao cho phù hợp với dự án của mình.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":3} -->
+        <h3 class="wp-block-heading">
+          5. Triển khai các base component (các button, text chung, …), base
+          styles
+        </h3>
+        <!-- /wp:heading -->
+
+        <!-- wp:paragraph -->
+        <p>
+          Có rất nhiều các widget sẽ xuất hiện đi xuất hiện lại trong ứng dụng
+          của bạn, để hạn chế việc viết chúng nhiều lần thì chúng ta nên tạo
+          thành các base_components và tái sử dụng chúng. Như ở phần a, chúng ta
+          cũng có components trong các feature, khác biệt ở đây chính là
+          base_component sẽ chứa các widget được sử dụng cho toàn bộ ứng dụng,
+          còn components trong feature chỉ mục đích chia nhỏ, tái sử dụng widget
+          trong các screen độc lập.
+        </p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:paragraph -->
+        <p>Còn về base styles sẽ bao gồm: colors, fonts, icons:</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh4.googleusercontent.com/aCu9By-vyyd5EckwZoSK2thQiWYVavJgiRsj86MGkzK5BfK_PC_P99a4Wfu6wvK7CcyNXlJJkjotGeH-3xtbYbHWJS1-k1jFyc-1pHvH7V8YRC7f7yoXUt268RQD_E9KMRbj0xWl4mlsv3UV8ZGTi8U"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh6.googleusercontent.com/S1p5NDcEzueeuaMmjam1LAVIs0MNNJE-PILstb3y6EP1sun5PhxOwslll76ERJEwSD2HYu0yTO3V1JE4U745CHV336dP5sq8WtCU_zQ8dzm-qnDK-TeIR52wkSpwFIrfkhDTLspEqejzj4ZwuXWO9UQ"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+
+        <!-- wp:image -->
+        <figure class="wp-block-image">
+          <img
+            src="https://lh4.googleusercontent.com/3M4oID3P5rpAhK3q7iokYH4-9dN4XZD4CPl7DEWbQij-2KxaEBzY-cOpXiHsvWm4CN2z1gL3U-UqebETaHt2KcPBZ1kSUc4qlAmLK30OOhchOgc2FGBfVWwD7xW1CWp09XaQoKZEYbcsCsu6aht-kDg"
+            alt=""
+          />
+        </figure>
+        <!-- /wp:image -->
+      </div>
+
+      <!-- Sidebar phải -->
+      <div class="sidebar-right">
+        <h3>Table of Contents</h3>
+        <ul>
+          <li><a href="">I. Nhiệm vụ</a></li>
+          <li><a href="">II. Các công việc cần xử lý</a></li>
+          <li><a href="">III. Chi tiết xử lý</a></li>
+          <li><a href="">1. Cấu trúc theo feature-first</a></li>
+          <li>
+            <a href=""
+              >2. Show lỗi các exception (ở các tầng dưới) nếu cần trên UI</a
+            >
+          </li>
+          <li><a href="">3. Điều hướng giữa các màn hình</a></li>
+          <li><a href="">4. Triển khai đa ngôn ngữ</a></li>
+          <li>
+            <a href=""
+              >5. Triển khai các base component (các button, text chung, …),
+              base styles</a
+            >
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TOC floating button -->
+    <button class="toc-button" onclick="toggleTOC()">TOC</button>
+    <div class="toc-modal" id="tocModal">
+      <ul>
+        <li><a href="" onclick="hideTOC()">I. Nhiệm vụ</a></li>
+        <li><a href="" onclick="hideTOC()">II. Các công việc cần xử lý</a></li>
+        <li><a href="" onclick="hideTOC()">III. Chi tiết xử lý</a></li>
+        <li>
+          <a href="" onclick="hideTOC()">1. Cấu trúc theo feature-first</a>
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >2. Show lỗi các exception (ở các tầng dưới) nếu cần trên UI</a
+          >
+        </li>
+        <li>
+          <a href="" onclick="hideTOC()">3. Điều hướng giữa các màn hình</a>
+        </li>
+        <li><a href="" onclick="hideTOC()">4. Triển khai đa ngôn ngữ</a></li>
+        <li>
+          <a href="" onclick="hideTOC()"
+            >5. Triển khai các base component (các button, text chung, …), base
+            styles</a
+          >
+        </li>
+      </ul>
+    </div>
+
+    <script>
+      function toggleTOC() {
+        const toc = document.getElementById("tocModal");
+        toc.style.display = toc.style.display === "block" ? "none" : "block";
+      }
+      function hideTOC() {
+        document.getElementById("tocModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>
