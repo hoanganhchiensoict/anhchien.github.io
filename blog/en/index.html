@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CodeRealities developer blog — Flutter, Firebase, and mobile development tutorials in English.">
+  <title>Blog (EN) — CodeRealities</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #08080f;
+      --surface: #0d0d18;
+      --card: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.08);
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #475569;
+      --r: 14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--primary-light); text-decoration: none; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── NAV ─────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      height: 62px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 max(20px, calc((100% - 1100px) / 2 + 20px));
+      background: rgba(8,8,15,0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+    .logo span { color: var(--primary-light); }
+
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+
+    .lang-toggle {
+      display: flex; align-items: center; gap: 2px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 100px; padding: 3px;
+    }
+
+    .lang-btn {
+      padding: 4px 12px; border-radius: 100px;
+      font-size: 0.8rem; font-weight: 600;
+      color: var(--text-muted); transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--primary); color: #fff;
+    }
+
+    .lang-btn:hover:not(.active) { color: var(--text); }
+
+    .nav-home {
+      font-size: 0.85rem; color: var(--text-dim);
+      transition: color 0.2s;
+    }
+
+    .nav-home:hover { color: var(--text); }
+
+    /* ── HEADER ──────────────────────────────────────── */
+    .blog-header {
+      padding: 64px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .blog-header-label {
+      display: inline-block;
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--primary-light); margin-bottom: 10px;
+    }
+
+    .blog-header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800; letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .blog-header p { font-size: 1rem; color: var(--text-muted); }
+
+    /* ── CATEGORY SECTION ────────────────────────────── */
+    .cat-section { padding: 56px 0 0; }
+
+    .cat-section:last-child { padding-bottom: 80px; }
+
+    .cat-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .cat-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .cat-icon.firebase  { background: linear-gradient(135deg, #ff9400, #ff5722); }
+    .cat-icon.flutter   { background: linear-gradient(135deg, #027dfd, #54c5f8); }
+    .cat-icon.demo      { background: linear-gradient(135deg, #4caf50, #8bc34a); }
+
+    .cat-title { font-size: 1.2rem; font-weight: 700; }
+
+    .cat-count {
+      font-size: 0.78rem; color: var(--text-dim);
+      background: var(--card); border: 1px solid var(--border);
+      padding: 2px 10px; border-radius: 100px;
+    }
+
+    /* ── POST GRID ───────────────────────────────────── */
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .post-card {
+      display: block;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      color: inherit;
+    }
+
+    .post-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+      border-color: rgba(255,255,255,0.14);
+    }
+
+    .post-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: var(--surface);
+    }
+
+    .post-body { padding: 14px 16px; }
+
+    .post-title {
+      font-size: 0.9rem; font-weight: 600;
+      line-height: 1.45; color: var(--text);
+    }
+
+    /* ── DIVIDER ─────────────────────────────────────── */
+    .cat-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin-top: 56px;
+    }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+
+    .footer-copy { font-size: 0.8rem; color: var(--text-dim); }
+
+    .footer-links { display: flex; gap: 20px; }
+
+    .footer-links a { font-size: 0.8rem; color: var(--text-dim); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 640px) {
+      .blog-header { padding: 48px 0 36px; }
+      .cat-section { padding: 40px 0 0; }
+      .post-grid { grid-template-columns: 1fr 1fr; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 400px) {
+      .post-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ───────────────────────────────────────── -->
+  <nav>
+    <a href="../../index.html" class="logo">Code<span>Realities</span></a>
+    <div class="nav-right">
+      <a href="../../index.html" class="nav-home">← Home</a>
+      <div class="lang-toggle">
+        <span class="lang-btn active">EN</span>
+        <a class="lang-btn" href="../vi/index.html">VI</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ── BLOG HEADER ────────────────────────────── -->
+    <div class="blog-header">
+      <div class="container">
+        <span class="blog-header-label">Developer Blog</span>
+        <h1>Articles &amp; Tutorials</h1>
+        <p>Flutter, Firebase, and mobile development — practical guides for developers.</p>
+      </div>
+    </div>
+
+    <div class="container">
+
+      <!-- ── FIREBASE ──────────────────────────────── -->
+      <section class="cat-section">
+        <div class="cat-header">
+          <div class="cat-icon firebase">🔥</div>
+          <h2 class="cat-title">Firebase</h2>
+          <span class="cat-count">9 articles</span>
+        </div>
+        <div class="post-grid">
+
+          <a class="post-card" href="firebase-posts/exploring-the-power-of-firebase.html">
+            <img class="post-img" src="firebase1.webp" alt="Exploring the Power of Firebase" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Exploring the Power of Firebase</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="firebase-posts/firebase-remote-config.html">
+            <img class="post-img" src="firebase2-remote-config.webp" alt="Firebase Remote Config" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Firebase Remote Config</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="firebase-posts/firebase-cloud-messaging.html">
+            <img class="post-img" src="firebase3-fcm.webp" alt="Firebase Cloud Messaging" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Firebase Cloud Messaging</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="firebase-posts/firebase-authentication.html">
+            <img class="post-img" src="firebase4-authentication.webp" alt="Firebase Authentication" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Firebase Authentication</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="firebase-posts/firebase-cloud-firestore.html">
+            <img class="post-img" src="firebase5-cloud-firestore.webp" alt="Firebase Cloud Firestore" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Firebase Cloud Firestore</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="firebase-posts/firebase-cloud-storage.html">
+            <img class="post-img" src="firebase6-cloud-storage.webp" alt="Cloud Storage" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Cloud Storage</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="firebase-posts/firebase-realtime-database.html">
+            <img class="post-img" src="firebase7-realtime-db.webp" alt="Firebase Realtime Database" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Firebase Realtime Database</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="firebase-posts/firebase-analytics.html">
+            <img class="post-img" src="firebase8-analytics.webp" alt="Firebase Analytics" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Firebase Analytics</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="firebase-posts/firebase-distribution.html">
+            <img class="post-img" src="firebase9-distribution.webp" alt="Firebase Distribution" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Firebase Distribution</div>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+      <hr class="cat-divider">
+
+      <!-- ── FLUTTER BASE ───────────────────────────── -->
+      <section class="cat-section">
+        <div class="cat-header">
+          <div class="cat-icon flutter">🐦</div>
+          <h2 class="cat-title">Flutter Base</h2>
+          <span class="cat-count">6 articles</span>
+        </div>
+        <div class="post-grid">
+
+          <a class="post-card" href="base-posts/implementing-flutter-base-part-1-why.html">
+            <img class="post-img" src="flutter_base1.webp" alt="Flutter Base Part 1" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Implementing Flutter Base — Part 1: Why?</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="base-posts/implementing-flutter-base-part-2-overall-architecture.html">
+            <img class="post-img" src="flutter_base2.webp" alt="Flutter Base Part 2" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Implementing Flutter Base — Part 2: Overall Architecture</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="base-posts/implementing-flutter-base-part-3-details-data-layer.html">
+            <img class="post-img" src="flutter_base3.webp" alt="Flutter Base Part 3" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Implementing Flutter Base — Part 3: Data Layer</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="base-posts/implementing-flutter-base-part-4-details-domain-layer.html">
+            <img class="post-img" src="flutter_base4.webp" alt="Flutter Base Part 4" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Implementing Flutter Base — Part 4: Domain Layer</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="base-posts/implementing-flutter-base-part-5-presentation-layer.html">
+            <img class="post-img" src="flutter_base5.webp" alt="Flutter Base Part 5" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Implementing Flutter Base — Part 5: Presentation Layer</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="base-posts/implementing-flutter-base-part-6-extensions.html">
+            <img class="post-img" src="flutter_base6.webp" alt="Flutter Base Part 6" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Implementing Flutter Base — Part 6: Extensions</div>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+      <hr class="cat-divider">
+
+      <!-- ── FLUTTER DEMO ───────────────────────────── -->
+      <section class="cat-section">
+        <div class="cat-header">
+          <div class="cat-icon demo">📱</div>
+          <h2 class="cat-title">Flutter Demo</h2>
+          <span class="cat-count">6 articles</span>
+        </div>
+        <div class="post-grid">
+
+          <a class="post-card" href="demo-posts/part-1-overview-of-basic-demo.html">
+            <img class="post-img" src="flutter_demo1.webp" alt="Flutter Demo Part 1" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Part 1. Overview of Basic Demo</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="demo-posts/part-2-getting-started-building-the-structure.html">
+            <img class="post-img" src="flutter_demo2.webp" alt="Flutter Demo Part 2" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Part 2. Getting Started — Building the Structure</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="demo-posts/part-3-implementing-the-ui-for-the-homescreen.html">
+            <img class="post-img" src="flutter_demo3.webp" alt="Flutter Demo Part 3" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Part 3. Implementing the UI for HomeScreen</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="demo-posts/part-4-handling-networking-to-retrieve-real-data.html">
+            <img class="post-img" src="flutter_demo4.webp" alt="Flutter Demo Part 4" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Part 4. Handling Networking to Retrieve Real Data</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="demo-posts/part-5-pouring-real-data-onto-the-ui.html">
+            <img class="post-img" src="flutter_demo5.webp" alt="Flutter Demo Part 5" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Part 5. Display Real Data on the UI</div>
+            </div>
+          </a>
+
+          <a class="post-card" href="demo-posts/part-6-state-management-with-cubit.html">
+            <img class="post-img" src="flutter_demo6.webp" alt="Flutter Demo Part 6" loading="lazy">
+            <div class="post-body">
+              <div class="post-title">Part 6. State Management with Cubit</div>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+    </div><!-- /container -->
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────── -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <span class="footer-copy">© 2026 CodeRealities. All rights reserved.</span>
+        <div class="footer-links">
+          <a href="../../index.html">Home</a>
+          <a href="../vi/index.html">Blog VI</a>
+          <a href="../../vault-keep-privacy.html">Privacy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

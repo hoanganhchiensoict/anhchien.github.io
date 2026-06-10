@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CodeRealities — Independent mobile app developer. iOS & Android apps for productivity, security, and brain training.">
+  <meta property="og:title" content="CodeRealities — Apps & Developer Blog">
+  <meta property="og:description" content="iOS & Android apps for productivity, security, and brain training. Developer blog in EN & VI.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#07070e">
+  <title>CodeRealities — Apps & Developer Blog</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── HERO ───────────────────────────────────────── */
+    .hero {
+      min-height: calc(100vh - 62px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 60px;
+      padding: 80px 0;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 75% 50%, rgba(99,102,241,0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 40% at 10% 80%, rgba(168,85,247,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-text { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(99,102,241,0.1);
+      border: 1px solid rgba(99,102,241,0.22);
+      border-radius: 100px; padding: 5px 14px;
+      font-size: 0.76rem; font-weight: 700;
+      color: var(--primary-light);
+      letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+      font-weight: 900; letter-spacing: -0.045em;
+      line-height: 1.05; margin-bottom: 20px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(120deg, #818cf8 10%, #c084fc 55%, #f472b6 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem; color: var(--text-muted);
+      max-width: 460px; line-height: 1.75; margin-bottom: 36px;
+    }
+
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 48px; }
+
+    .hero-stats {
+      display: flex; gap: 32px;
+      padding-top: 32px; border-top: 1px solid var(--border);
+    }
+    .stat-num { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+    .stat-lbl { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Hero app icons grid */
+    .hero-icons {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 20px;
+    }
+
+    .hero-app-link {
+      display: block; border-radius: 22px;
+      transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .hero-app-link:hover { transform: translateY(-6px) scale(1.04); }
+
+    .hero-app-link img {
+      width: 100%; aspect-ratio: 1;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08);
+      object-fit: cover;
+    }
+
+    .hero-app-link:nth-child(2) { margin-top: 28px; }
+    .hero-app-link:nth-child(4) { margin-top: -16px; }
+    .hero-app-link:nth-child(5) { margin-top: 20px; }
+
+    /* Placeholder slot for even grid balance */
+    .hero-icon-placeholder { visibility: hidden; }
+
+    /* ── APP SHOWCASE ────────────────────────────────── */
+    #apps { padding: 32px 0 100px; }
+
+    .apps-intro { padding: 80px 0 56px; }
+    .apps-intro .label {
+      display: inline-block; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--primary-light); margin-bottom: 10px;
+    }
+    .apps-intro h2 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px;
+    }
+    .apps-intro p { font-size: 1rem; color: var(--text-muted); max-width: 500px; }
+
+    .app-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      padding: 72px 0;
+      border-top: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+
+    .app-row::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 100% at 70% 50%, var(--row-glow, transparent) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .app-row.reverse::before {
+      background: radial-gradient(ellipse 70% 100% at 30% 50%, var(--row-glow, transparent) 0%, transparent 65%);
+    }
+
+    /* Flip columns for reverse rows */
+    .app-row.reverse .app-row-screens { order: -1; }
+
+    /* App info (text side) */
+    .app-row-info { position: relative; z-index: 1; }
+
+    .app-row-header {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .app-row-icon {
+      width: 68px; height: 68px;
+      border-radius: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
+      object-fit: cover;
+    }
+
+    .app-row-name { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .app-row-tagline { font-size: 0.85rem; color: var(--text-muted); margin-top: 3px; }
+
+    .app-row-desc {
+      font-size: 0.95rem; color: var(--text-muted);
+      line-height: 1.7; max-width: 440px; margin-bottom: 22px;
+    }
+
+    .app-features {
+      list-style: none; display: flex;
+      flex-direction: column; gap: 9px;
+      margin-bottom: 28px;
+    }
+    .app-features li {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.875rem; color: var(--text-muted);
+    }
+    .app-features li::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--feat-dot, var(--primary-light));
+      flex-shrink: 0;
+    }
+
+    .app-row-cta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    /* Screenshots side */
+    .app-row-screens {
+      position: relative; z-index: 1;
+      display: flex; justify-content: center; align-items: center;
+    }
+
+    .phones-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 20px;
+    }
+
+    .phones-stage .phone-frame {
+      width: 175px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .phones-stage .phone-frame.ph-a {
+      transform: rotate(-5deg) translateY(10px);
+      z-index: 2;
+    }
+
+    .phones-stage .phone-frame.ph-b {
+      transform: rotate(5deg) translateY(-10px);
+      margin-left: -44px;
+      z-index: 1;
+      opacity: 0.78;
+    }
+
+    /* Wide frame for landscape screenshots */
+    .wides-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+    }
+    .wides-stage .wide-frame { width: 100%; max-width: 400px; }
+    .wides-stage .wide-frame:first-child { transform: rotate(-2deg); }
+    .wides-stage .wide-frame:last-child  { transform: rotate(2deg); opacity: 0.8; }
+
+    /* ── BLOG SECTION ────────────────────────────────── */
+    #blog {
+      padding: 100px 0;
+      background: var(--surface);
+    }
+
+    .blog-header { margin-bottom: 44px; }
+    .blog-label {
+      display: inline-block; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--primary-light); margin-bottom: 10px;
+    }
+    .blog-header h2 {
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-weight: 800; letter-spacing: -0.03em; margin-bottom: 10px;
+    }
+    .blog-header p { font-size: 1rem; color: var(--text-muted); }
+
+    .blog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    .blog-card {
+      display: block; padding: 36px 32px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      transition: all 0.25s; color: inherit;
+    }
+    .blog-card:hover {
+      border-color: var(--primary);
+      background: rgba(99,102,241,0.04);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    }
+    .blog-flag { font-size: 2.4rem; margin-bottom: 14px; }
+    .blog-card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .blog-card-desc { font-size: 0.875rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 16px; }
+    .blog-tags { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btag {
+      font-size: 0.68rem; padding: 3px 9px; border-radius: 100px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      color: var(--text-dim); letter-spacing: 0.04em;
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; padding: 60px 0; gap: 40px; }
+      .hero-icons { max-width: 320px; margin: 0 auto; }
+      .app-row { grid-template-columns: 1fr; gap: 40px; padding: 52px 0; }
+      .app-row.reverse .app-row-screens { order: 0; }
+      .phones-stage .phone-frame { width: 155px; }
+    }
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 2.4rem; }
+      .hero-stats { gap: 20px; flex-wrap: wrap; }
+      .hero-icons { grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px; }
+      .blog-grid { grid-template-columns: 1fr; }
+      .blog-card { padding: 28px 24px; }
+      #blog { padding: 64px 0; }
+      .phones-stage { padding: 16px 10px; }
+      .phones-stage .phone-frame { width: 140px; }
+    }
+    @media (max-width: 420px) {
+      .hero h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ─────────────────────────────────────────── -->
+  <nav class="site-nav">
+    <div class="nav-logo">Code<span>Realities</span></div>
+    <ul class="nav-links">
+      <li><a href="#apps">Apps</a></li>
+      <li><a href="#blog">Blog</a></li>
+      <li><a href="blog/en/index.html">Blog EN</a></li>
+      <li><a href="blog/vi/index.html">Blog VI</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <!-- ── HERO ──────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-text container" style="max-width:none; padding:0 24px 0 max(24px, calc((100% - 1100px)/2 + 24px))">
+        <div class="hero-eyebrow">📱 Independent Mobile Developer</div>
+        <h1>Apps built<br>with <em>intention</em></h1>
+        <p class="hero-desc">
+          iOS &amp; Android apps crafted for productivity, privacy, and brain training.
+          Sharing knowledge through our developer blog.
+        </p>
+        <div class="hero-btns">
+          <a href="#apps" class="btn btn-accent btn-lg" style="--accent:#6366f1">Explore Apps</a>
+          <a href="#blog" class="btn btn-ghost btn-lg">Read the Blog</a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="stat-num">5</div><div class="stat-lbl">Published Apps</div></div>
+          <div><div class="stat-num">iOS + Android</div><div class="stat-lbl">Cross-platform</div></div>
+          <div><div class="stat-num">EN / VI</div><div class="stat-lbl">Bilingual Blog</div></div>
+        </div>
+      </div>
+
+      <div class="hero-icons" style="padding-right: max(24px, calc((100% - 1100px)/2 + 24px))">
+        <a href="apps/ai-keyboard.html" class="hero-app-link">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/54/5a/ba/545ababf-8aa7-fee3-2dd5-64ef00afd2be/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/200x200bb.png" alt="AI Keyboard">
+        </a>
+        <a href="apps/vaultkeep.html" class="hero-app-link">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1e/09/b8/1e09b800-2e15-dab8-d308-54463904b95d/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/200x200bb.png" alt="VaultKeep">
+        </a>
+        <a href="apps/focus-timer.html" class="hero-app-link">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1e/56/73/1e567383-fd64-0807-4d46-2fe8133ed3ae/AppIcon-0-0-1x_U007emarketing-0-11-0-0-85-220.png/200x200bb.png" alt="Focus Timer">
+        </a>
+        <a href="apps/brainiq-v1.html" class="hero-app-link">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1e/56/73/1e567383-fd64-0807-4d46-2fe8133ed3ae/AppIcon-0-0-1x_U007emarketing-0-11-0-0-85-220.png/200x200bb.png" alt="BrainIQ">
+        </a>
+        <a href="apps/brainiq-v2.html" class="hero-app-link">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ad/e0/b3/ade0b3ce-ceb8-fa6f-42e9-a85a41b5c3f8/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/200x200bb.png" alt="BrainIQ Logic">
+        </a>
+        <div class="hero-icon-placeholder" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ── APP SHOWCASE ───────────────────────────────── -->
+    <section id="apps">
+      <div class="container">
+
+        <div class="apps-intro">
+          <span class="label">Products</span>
+          <h2>Our Apps</h2>
+          <p>Five apps, built from scratch. Each one solving a real problem.</p>
+        </div>
+
+        <!-- AI Keyboard -->
+        <div class="app-row" style="--row-glow: rgba(79,70,229,0.1); --feat-dot: #818cf8">
+          <div class="app-row-info">
+            <div class="app-row-header">
+              <img class="app-row-icon"
+                src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/54/5a/ba/545ababf-8aa7-fee3-2dd5-64ef00afd2be/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/200x200bb.png"
+                alt="AI Keyboard icon">
+              <div>
+                <div class="app-row-name">AI Keyboard</div>
+                <div class="app-row-tagline">Grammar Fix, Tone &amp; Translate</div>
+              </div>
+            </div>
+            <p class="app-row-desc">
+              Write smarter. Sound better. Your personal AI writing assistant built right into your keyboard — every app, every message.
+            </p>
+            <ul class="app-features">
+              <li>Rewrite text in Casual, Friendly, or Professional tone instantly</li>
+              <li>AI-generated smart replies in the tone you choose</li>
+              <li>Grammar fix — catch and correct errors as you type</li>
+              <li>Translate text into any language, instantly</li>
+            </ul>
+            <div class="app-row-cta">
+              <a class="btn btn-ios" href="https://apps.apple.com/us/app/ai-keyboard-rewrite-reply/id6762861614" target="_blank" rel="noopener">🍎 App Store</a>
+              <a class="btn-details" href="apps/ai-keyboard.html">View Details →</a>
+            </div>
+          </div>
+          <div class="app-row-screens">
+            <div class="phones-stage">
+              <div class="phone-frame ph-a">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/8c/69/50/8c6950b5-e5b7-2892-1b00-2dfe63e4f545/iPhone_16_-_7.png/600x1300bb.webp" alt="AI Keyboard screenshot">
+              </div>
+              <div class="phone-frame ph-b">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e6/6d/cb/e66dcb9b-9ab7-504d-4223-aa31ffd39614/iPhone_16_-_10.png/600x1300bb.webp" alt="AI Keyboard screenshot">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VaultKeep -->
+        <div class="app-row reverse" style="--row-glow: rgba(15,118,110,0.1); --feat-dot: #2dd4bf">
+          <div class="app-row-info">
+            <div class="app-row-header">
+              <img class="app-row-icon"
+                src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1e/09/b8/1e09b800-2e15-dab8-d308-54463904b95d/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/200x200bb.png"
+                alt="VaultKeep icon">
+              <div>
+                <div class="app-row-name">VaultKeep</div>
+                <div class="app-row-tagline">Store IDs, Passport &amp; Papers</div>
+              </div>
+            </div>
+            <p class="app-row-desc">
+              Your secure digital document vault. Store, organise, and protect all important personal documents — always at your fingertips.
+            </p>
+            <ul class="app-features">
+              <li>12 document categories: ID, passport, health, finance &amp; more</li>
+              <li>Expiry reminders with customizable notifications</li>
+              <li>Manage documents for the whole family in one place</li>
+              <li>Biometric auth &amp; on-device storage for maximum privacy</li>
+            </ul>
+            <div class="app-row-cta">
+              <a class="btn btn-ios" href="https://apps.apple.com/us/app/vaultkeep-document-wallet/id6775102644" target="_blank" rel="noopener">🍎 App Store</a>
+              <a class="btn btn-android" href="https://play.google.com/store/apps/details?id=com.cc.vault_keep" target="_blank" rel="noopener">▶ Google Play</a>
+              <a class="btn-details" href="apps/vaultkeep.html">View Details →</a>
+            </div>
+          </div>
+          <div class="app-row-screens">
+            <div class="phones-stage">
+              <div class="phone-frame ph-a">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c8/1e/55/c81e5515-cc05-fa86-9779-6fb0318d5f86/iPhone_16_-_7__U00281_U0029.png/600x1300bb.webp" alt="VaultKeep screenshot">
+              </div>
+              <div class="phone-frame ph-b">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/3b/73/12/3b7312d1-8bff-185b-df2c-bfaa7cfcc054/iPhone_16_-_9__U00281_U0029.png/600x1300bb.webp" alt="VaultKeep screenshot">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Focus Timer -->
+        <div class="app-row" style="--row-glow: rgba(234,88,12,0.1); --feat-dot: #fb923c">
+          <div class="app-row-info">
+            <div class="app-row-header">
+              <img class="app-row-icon"
+                src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1e/56/73/1e567383-fd64-0807-4d46-2fe8133ed3ae/AppIcon-0-0-1x_U007emarketing-0-11-0-0-85-220.png/200x200bb.png"
+                alt="Focus Timer icon">
+              <div>
+                <div class="app-row-name">Focus Timer</div>
+                <div class="app-row-tagline">Pomodoro · Tasks · Deep Work</div>
+              </div>
+            </div>
+            <p class="app-row-desc">
+              Boost productivity with the proven Pomodoro technique. Focus deeper, finish tasks faster, and track your progress over time.
+            </p>
+            <ul class="app-features">
+              <li>Pomodoro timer with 25/5 sessions and auto-start breaks</li>
+              <li>Smart task management with priorities and deadlines</li>
+              <li>Session stats and productivity trends</li>
+              <li>Live coworking rooms with real-time team sync</li>
+            </ul>
+            <div class="app-row-cta">
+              <a class="btn btn-ios" href="https://apps.apple.com/us/app/focus-timer-pomodoro-tasks/id6745227252" target="_blank" rel="noopener">🍎 App Store</a>
+              <a class="btn btn-android" href="https://play.google.com/store/apps/details?id=com.cc.focustimer.pomodoro" target="_blank" rel="noopener">▶ Google Play</a>
+              <a class="btn-details" href="apps/focus-timer.html">View Details →</a>
+            </div>
+          </div>
+          <div class="app-row-screens">
+            <div class="wides-stage">
+              <div class="wide-frame">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/77/42/b6/7742b643-3d02-5ae7-b1f1-1f25420d2240/ios_1__U00282_U0029.png/1286x594bb.webp" alt="Focus Timer screenshot">
+              </div>
+              <div class="wide-frame">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ca/f9/e7/caf9e77b-2b2e-761d-9b5e-e518daeaf401/ios_1__U00281_U0029.png/1286x594bb.webp" alt="Focus Timer screenshot">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BrainIQ v1 -->
+        <div class="app-row reverse" style="--row-glow: rgba(124,58,237,0.1); --feat-dot: #a78bfa">
+          <div class="app-row-info">
+            <div class="app-row-header">
+              <img class="app-row-icon"
+                src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1e/56/73/1e567383-fd64-0807-4d46-2fe8133ed3ae/AppIcon-0-0-1x_U007emarketing-0-11-0-0-85-220.png/200x200bb.png"
+                alt="BrainIQ icon">
+              <div>
+                <div class="app-row-name">BrainIQ — Train Your Brain</div>
+                <div class="app-row-tagline">IQ Tests &amp; Brain Games</div>
+              </div>
+            </div>
+            <p class="app-row-desc">
+              Challenge your mind with stimulating IQ tests and brain teasers. Designed to measure and enhance cognitive abilities through daily training.
+            </p>
+            <ul class="app-features">
+              <li>Captivating brain games that challenge your mental faculties</li>
+              <li>Math practice focused on real problem-solving skills</li>
+              <li>Daily training sessions to cultivate long-term intelligence</li>
+              <li>Suitable for all ages and expertise levels</li>
+            </ul>
+            <div class="app-row-cta">
+              <a class="btn btn-ios" href="https://apps.apple.com/us/app/brainiq-train-your-brain/id6471991155" target="_blank" rel="noopener">🍎 App Store</a>
+              <a class="btn btn-android" href="https://play.google.com/store/apps/details?id=com.cc.mystery.iqtest" target="_blank" rel="noopener">▶ Google Play</a>
+              <a class="btn-details" href="apps/brainiq-v1.html">View Details →</a>
+            </div>
+          </div>
+          <div class="app-row-screens">
+            <div class="phones-stage">
+              <div class="phone-frame ph-a">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f7/df/b7/f7dfb7dc-8138-d74a-3d68-40c6f39b2c30/5e222e46-e5de-47be-a0fc-2d5723853d3d_1.png/600x1300bb.webp" alt="BrainIQ screenshot">
+              </div>
+              <div class="phone-frame ph-b">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/91/dd/41/91dd412e-89c4-8214-916c-ee2b0ff20e21/322c81cd-5104-4be5-8c2c-e6f739c11c35_2.png/600x1300bb.webp" alt="BrainIQ screenshot">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BrainIQ v2 -->
+        <div class="app-row" style="--row-glow: rgba(225,29,72,0.1); --feat-dot: #fb7185">
+          <div class="app-row-info">
+            <div class="app-row-header">
+              <img class="app-row-icon"
+                src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ad/e0/b3/ade0b3ce-ceb8-fa6f-42e9-a85a41b5c3f8/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/200x200bb.png"
+                alt="BrainIQ v2 icon">
+              <div>
+                <div class="app-row-name">BrainIQ — Logic Brain Games</div>
+                <div class="app-row-tagline">Puzzles &amp; Logic Challenges</div>
+              </div>
+            </div>
+            <p class="app-row-desc">
+              The ultimate IQ puzzle game. Train logic, memory, and problem-solving with a diverse collection of addictive brain teasers.
+            </p>
+            <ul class="app-features">
+              <li>Knight Tour — chess-based spatial reasoning challenge</li>
+              <li>River Crossing — classic transport logic puzzle</li>
+              <li>N-Queens — strategic chess board puzzle</li>
+              <li>Light Off, Beer Pouring, Coin Flip &amp; more</li>
+            </ul>
+            <div class="app-row-cta">
+              <a class="btn btn-ios" href="https://apps.apple.com/us/app/brainiq-logic-brain-games/id6502863695" target="_blank" rel="noopener">🍎 App Store</a>
+              <a class="btn btn-android" href="https://play.google.com/store/apps/details?id=com.cc.brainiq" target="_blank" rel="noopener">▶ Google Play</a>
+              <a class="btn-details" href="apps/brainiq-v2.html">View Details →</a>
+            </div>
+          </div>
+          <div class="app-row-screens">
+            <div class="phones-stage">
+              <div class="phone-frame ph-a">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/00/53/a8/0053a8d4-025d-fc59-7414-2beaf904c84e/Screenshort_iOS1.png/600x1300bb.webp" alt="BrainIQ Logic screenshot">
+              </div>
+              <div class="phone-frame ph-b">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f1/49/ca/f149ca12-8906-fd22-b6f9-3a0a9674be2c/iOS_2.png/600x1300bb.webp" alt="BrainIQ Logic screenshot">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /container -->
+    </section>
+
+    <!-- ── BLOG ───────────────────────────────────────── -->
+    <section id="blog">
+      <div class="container">
+        <div class="blog-header">
+          <span class="blog-label">Knowledge</span>
+          <h2>Developer Blog</h2>
+          <p>Flutter, Firebase, and mobile dev — in English and Vietnamese.</p>
+        </div>
+        <div class="blog-grid">
+          <a class="blog-card" href="blog/en/index.html">
+            <div class="blog-flag">🇬🇧</div>
+            <div class="blog-card-title">English Blog</div>
+            <p class="blog-card-desc">In-depth tutorials and guides for the global developer community. 21 articles covering Firebase, Flutter architecture, and real-world demos.</p>
+            <div class="blog-tags">
+              <span class="btag">Flutter</span>
+              <span class="btag">Firebase</span>
+              <span class="btag">Architecture</span>
+              <span class="btag">Cubit</span>
+            </div>
+          </a>
+          <a class="blog-card" href="blog/vi/index.html">
+            <div class="blog-flag">🇻🇳</div>
+            <div class="blog-card-title">Blog Tiếng Việt</div>
+            <p class="blog-card-desc">Hướng dẫn và chia sẻ kinh nghiệm phát triển ứng dụng dành cho cộng đồng lập trình viên Việt Nam. 21 bài viết chi tiết.</p>
+            <div class="blog-tags">
+              <span class="btag">Flutter</span>
+              <span class="btag">Firebase</span>
+              <span class="btag">Kiến trúc</span>
+              <span class="btag">Cubit</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-row">
+        <div class="footer-brand">
+          <span class="nav-logo">Code<span>Realities</span></span>
+          <p class="footer-copy">Independent mobile developer building apps and sharing knowledge.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Apps</h5>
+          <ul>
+            <li><a href="apps/ai-keyboard.html">AI Keyboard</a></li>
+            <li><a href="apps/vaultkeep.html">VaultKeep</a></li>
+            <li><a href="apps/focus-timer.html">Focus Timer</a></li>
+            <li><a href="apps/brainiq-v1.html">BrainIQ — Train Your Brain</a></li>
+            <li><a href="apps/brainiq-v2.html">BrainIQ — Logic Games</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Blog</h5>
+          <ul>
+            <li><a href="blog/en/index.html">English</a></li>
+            <li><a href="blog/vi/index.html">Tiếng Việt</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Legal</h5>
+          <ul>
+            <li><a href="ai-keyboard-tnc.html">AI Keyboard Terms</a></li>
+            <li><a href="ai-keyboard-privacy.html">AI Keyboard Privacy</a></li>
+            <li><a href="vault-keep-privacy.html">VaultKeep Privacy</a></li>
+            <li><a href="policy-focus-timer.html">Focus Timer Privacy</a></li>
+            <li><a href="policy-brainiq.html">BrainIQ Privacy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 CodeRealities. All rights reserved.</span>
+        <span>Made with ♥ by an independent developer</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
