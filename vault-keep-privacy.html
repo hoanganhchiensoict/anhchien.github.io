@@ -8,15 +8,17 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --green-900: #1F4D3F;
-      --green-700: #2D6A56;
-      --green-100: #E8F5F0;
-      --cream:     #FAF7F0;
-      --ink:       #1A1A1A;
-      --ink-muted: #555;
-      --border:    #D9E8E2;
-      --danger:    #C0392B;
-      --radius:    14px;
+      --bg: #07070e;
+      --surface: #0c0c18;
+      --surface2: #111124;
+      --border: rgba(255,255,255,0.08);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --link: #818cf8;
+      --accent: #6366f1;
+      --teal: #0d9488;
+      --danger: #f87171;
+      --radius: 12px;
     }
 
     html { scroll-behavior: smooth; }
@@ -24,16 +26,31 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
                    "Helvetica Neue", Arial, sans-serif;
-      background: var(--cream);
-      color: var(--ink);
+      background: var(--bg);
+      color: var(--text);
       line-height: 1.7;
       font-size: 16px;
     }
+      /* ── site nav ── */
+      .site-top-nav {
+        position: sticky; top: 0; z-index: 200;
+        height: 56px;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 24px;
+        background: rgba(7,7,14,0.92);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+      .site-nav-logo { font-size: 1rem; font-weight: 700; color: #fff; text-decoration: none; letter-spacing: -0.01em; border-bottom: none !important; }
+      .site-nav-logo span { color: #818cf8; }
+      .site-nav-back { font-size: 0.85rem; color: #94a3b8; text-decoration: none; border-bottom: none !important; transition: color 0.2s; }
+      .site-nav-back:hover { color: #a5b4fc; border-bottom: none !important; }
 
     /* ── Header ── */
     header {
-      background: var(--green-900);
-      color: #fff;
+      background: linear-gradient(135deg, #0d0d1f 0%, #0a1628 100%);
+      border-bottom: 1px solid var(--border);
       padding: 56px 24px 48px;
       text-align: center;
     }
@@ -41,24 +58,26 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.20);
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.25);
       border-radius: 99px;
       padding: 6px 16px;
       font-size: 13px;
       font-weight: 600;
       letter-spacing: 0.4px;
+      color: #818cf8;
       margin-bottom: 20px;
     }
     header h1 {
       font-size: clamp(26px, 5vw, 40px);
       font-weight: 700;
       letter-spacing: -0.5px;
+      color: #f1f5f9;
       margin-bottom: 10px;
     }
     header p.subtitle {
       font-size: 15px;
-      opacity: 0.75;
+      color: var(--text-muted);
       max-width: 480px;
       margin: 0 auto;
     }
@@ -72,17 +91,17 @@
 
     /* ── Effective date bar ── */
     .meta-bar {
-      background: var(--green-100);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 12px 0;
       font-size: 13.5px;
-      color: var(--ink-muted);
+      color: var(--text-muted);
       text-align: center;
     }
 
     /* ── TL;DR card ── */
     .tldr {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 28px 32px;
@@ -93,8 +112,10 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      color: var(--green-700);
+      color: var(--text-muted);
       margin-bottom: 16px;
+      padding-bottom: 0;
+      border-bottom: none;
     }
     .tldr-grid {
       display: grid;
@@ -116,60 +137,63 @@
       justify-content: center;
       font-size: 16px;
     }
-    .tldr-item.yes .icon { background: #E6F4EE; }
-    .tldr-item.no  .icon { background: #FDECEA; }
-    .tldr-item .text { font-size: 13.5px; line-height: 1.45; }
-    .tldr-item .text strong { display: block; font-weight: 600; }
+    .tldr-item.yes .icon { background: rgba(13,148,136,0.15); }
+    .tldr-item.no  .icon { background: rgba(248,113,113,0.12); }
+    .tldr-item .text { font-size: 13.5px; line-height: 1.45; color: var(--text-muted); }
+    .tldr-item .text strong { display: block; font-weight: 600; color: var(--text); }
 
     /* ── Sections ── */
     main { padding: 12px 0 80px; }
 
     section {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 32px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     section h2 {
       font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.2px;
-      color: var(--green-900);
+      color: #f1f5f9;
       margin-bottom: 16px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
-    section p { margin-bottom: 14px; color: var(--ink-muted); }
+    section p { margin-bottom: 14px; color: var(--text-muted); }
     section p:last-child { margin-bottom: 0; }
 
     section ul, section ol {
       padding-left: 20px;
-      color: var(--ink-muted);
+      color: var(--text-muted);
       margin-bottom: 14px;
     }
     section ul li, section ol li { margin-bottom: 8px; }
 
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
     .highlight-box {
-      background: var(--green-100);
-      border-left: 4px solid var(--green-700);
+      background: rgba(99,102,241,0.07);
+      border-left: 3px solid var(--accent);
       border-radius: 0 8px 8px 0;
       padding: 14px 18px;
       margin: 18px 0;
       font-size: 14.5px;
-      color: var(--ink);
+      color: var(--text-muted);
     }
 
     .warning-box {
-      background: #FFF8F8;
-      border-left: 4px solid var(--danger);
+      background: rgba(248,113,113,0.07);
+      border-left: 3px solid var(--danger);
       border-radius: 0 8px 8px 0;
       padding: 14px 18px;
       margin: 18px 0;
       font-size: 14.5px;
-      color: var(--ink);
+      color: var(--text-muted);
     }
 
     /* ── Data table ── */
@@ -180,8 +204,8 @@
       margin: 18px 0;
     }
     .data-table th {
-      background: var(--green-100);
-      color: var(--green-900);
+      background: var(--surface2);
+      color: #f1f5f9;
       font-weight: 700;
       text-align: left;
       padding: 10px 14px;
@@ -190,10 +214,11 @@
     .data-table td {
       padding: 10px 14px;
       border: 1px solid var(--border);
-      color: var(--ink-muted);
+      color: var(--text-muted);
       vertical-align: top;
     }
-    .data-table tr:nth-child(even) td { background: #FAFAFA; }
+    .data-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
     .pill {
       display: inline-block;
       padding: 2px 10px;
@@ -202,19 +227,19 @@
       font-weight: 700;
       letter-spacing: 0.2px;
     }
-    .pill.yes  { background: #E6F4EE; color: #1F7A4D; }
-    .pill.no   { background: #FDECEA; color: #C0392B; }
-    .pill.anon { background: #EEF2FF; color: #3730A3; }
+    .pill.yes  { background: rgba(13,148,136,0.15); color: #2dd4bf; }
+    .pill.no   { background: rgba(248,113,113,0.12); color: #fca5a5; }
+    .pill.anon { background: rgba(99,102,241,0.15); color: #818cf8; }
 
     /* ── Footer ── */
     footer {
       text-align: center;
       padding: 32px 20px;
       font-size: 13px;
-      color: var(--ink-muted);
+      color: #475569;
       border-top: 1px solid var(--border);
     }
-    footer a { color: var(--green-700); text-decoration: none; }
+    footer a { color: var(--link); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
 
     @media (max-width: 540px) {
@@ -226,6 +251,10 @@
   </style>
 </head>
 <body>
+  <nav class="site-top-nav">
+    <a href="index.html" class="site-nav-logo">Code<span>Realities</span></a>
+    <a href="apps/vaultkeep.html" class="site-nav-back">← VaultKeep</a>
+  </nav>
 
 <!-- ── Header ────────────────────────────────────────────────────────────── -->
 <header>
@@ -504,7 +533,7 @@
 <!-- ── Footer ────────────────────────────────────────────────────────────── -->
 <footer>
   <div class="container">
-    <p>© 2025 VaultKeep. All rights reserved.</p>
+    <p>© 2026 CodeRealities. All rights reserved.</p>
     <p style="margin-top:6px;">
       This policy is available at a permanent URL for use in App Store &amp;
       Google Play listings.

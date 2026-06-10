@@ -10,15 +10,15 @@
     />
     <style>
       :root {
-        --bg: #0d0d0f;
-        --surface: #141416;
-        --surface2: #1c1c1f;
-        --border: rgba(255, 255, 255, 0.07);
-        --accent: #c8f55a;
-        --accent2: #7effd4;
-        --text: #e8e8e6;
-        --muted: #868682;
-        --dim: #3a3a38;
+        --bg: #07070e;
+        --surface: #0c0c18;
+        --surface2: #111124;
+        --border: rgba(255,255,255,0.08);
+        --accent: #6366f1;
+        --accent2: #818cf8;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --dim: #2d2d45;
       }
 
       *,
@@ -63,7 +63,7 @@
         height: 500px;
         background: radial-gradient(
           circle,
-          rgba(200, 245, 90, 0.08) 0%,
+          rgba(99,102,241,0.08) 0%,
           transparent 70%
         );
         pointer-events: none;
@@ -384,9 +384,29 @@
         transition: width 0.1s linear;
         z-index: 1000;
       }
+    
+      /* ── site nav ── */
+      .site-top-nav {
+        position: sticky; top: 0; z-index: 200;
+        height: 56px;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 24px;
+        background: rgba(7,7,14,0.92);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+      .site-nav-logo { font-size: 1rem; font-weight: 700; color: #fff; text-decoration: none; letter-spacing: -0.01em; border-bottom: none !important; }
+      .site-nav-logo span { color: #818cf8; }
+      .site-nav-back { font-size: 0.85rem; color: #94a3b8; text-decoration: none; border-bottom: none !important; transition: color 0.2s; }
+      .site-nav-back:hover { color: #a5b4fc; border-bottom: none !important; }
     </style>
   </head>
   <body>
+  <nav class="site-top-nav">
+    <a href="index.html" class="site-nav-logo">Code<span>Realities</span></a>
+    <a href="apps/ai-keyboard.html" class="site-nav-back">← AI Keyboard</a>
+  </nav>
     <div class="blob"></div>
     <div class="progress" id="progress"></div>
 
@@ -826,7 +846,7 @@
 
       <footer>
         <div class="footer-inner">
-          <div class="footer-brand">AI <span>Keyboard</span></div>
+          <div class="footer-brand"><a href="index.html" class="site-nav-logo">Code<span>Realities</span></a></div>
           <div class="footer-contact">
             Questions? Contact us at
             <a href="mailto:cc.mystery.198@gmail.com"
