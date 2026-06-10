@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('cr-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'));</script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Terms of Service — AI Keyboard</title>
@@ -400,6 +402,47 @@
       .site-nav-logo span { color: #818cf8; }
       .site-nav-back { font-size: 0.85rem; color: #94a3b8; text-decoration: none; border-bottom: none !important; transition: color 0.2s; }
       .site-nav-back:hover { color: #a5b4fc; border-bottom: none !important; }
+    
+      /* ── Light theme: nav ── */
+      html[data-theme="light"] .post-nav,
+      html[data-theme="light"] .site-top-nav {
+        background: rgba(245,247,250,0.94) !important;
+        border-bottom-color: rgba(15,23,42,0.09) !important;
+      }
+      html[data-theme="light"] .post-nav-logo,
+      html[data-theme="light"] .site-nav-logo { color: #0f172a !important; }
+      html[data-theme="light"] .post-nav-back,
+      html[data-theme="light"] .site-nav-back { color: #64748b !important; }
+      html[data-theme="light"] .post-nav-back:hover,
+      html[data-theme="light"] .site-nav-back:hover { color: #4338ca !important; }
+
+      /* ── Light theme: ai-keyboard privacy/tnc ── */
+      html[data-theme="light"] { --bg:#f5f7fa; --surface:#ffffff; --surface2:#f1f5f9; --border:rgba(15,23,42,0.09); --accent:#4f46e5; --accent2:#6366f1; --text:#e2e8f0; --muted:#64748b; --dim:#cbd5e1; }
+      html[data-theme="light"] body { background:#f5f7fa; color:#0f172a; }
+      html[data-theme="light"] h1 { color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; }
+      html[data-theme="light"] h2 { color:#1e293b !important; }
+      html[data-theme="light"] p { color:#334155; }
+      html[data-theme="light"] ul li { color:#334155; }
+      html[data-theme="light"] .meta { color:#475569; }
+      html[data-theme="light"] .toc { background:#fff; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .toc-label { color:#94a3b8; }
+      html[data-theme="light"] .toc a { color:#475569; }
+      html[data-theme="light"] .toc a:hover { color:#4338ca; }
+      html[data-theme="light"] .toc-num { color:#cbd5e1; }
+      html[data-theme="light"] section { border-bottom-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .section-num { color:#6366f1; }
+      html[data-theme="light"] .section-body p,
+      html[data-theme="light"] .section-body ul li { color:#334155; }
+      html[data-theme="light"] .callout { background:#f1f5f9; border-left-color:#6366f1; }
+      html[data-theme="light"] .callout p { color:#334155; }
+      html[data-theme="light"] .highlight-box { background:rgba(99,102,241,0.06); border-color:rgba(99,102,241,0.15); }
+      html[data-theme="light"] .highlight-box p { color:#334155; }
+      html[data-theme="light"] footer { border-top-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .footer-brand { color:#0f172a; }
+      html[data-theme="light"] .footer-contact { color:#475569; }
+      html[data-theme="light"] a { color:#4f46e5; border-bottom-color:rgba(79,70,229,0.25); }
+      html[data-theme="light"] a:hover { border-bottom-color:#4f46e5; }
+      html[data-theme="light"] .progress { background:linear-gradient(90deg,#6366f1,#4f46e5); }
     </style>
     <meta name="description" content="Terms of Service for AI Keyboard — the conditions for using our AI-powered keyboard extension powered by Claude (Anthropic).">
   <link rel="canonical" href="https://coderealities.com/ai-keyboard-tnc.html">
@@ -884,5 +927,6 @@
 
       sections.forEach((s) => obs.observe(s));
     </script>
-  </body>
+    <script src="js/theme.js"></script>
+</body>
 </html>

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('cr-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'));</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy – VaultKeep</title>
@@ -248,7 +250,49 @@
       .data-table { font-size: 13px; }
       .data-table th, .data-table td { padding: 8px 10px; }
     }
-  </style>
+  
+      /* ── Light theme: nav ── */
+      html[data-theme="light"] .post-nav,
+      html[data-theme="light"] .site-top-nav {
+        background: rgba(245,247,250,0.94) !important;
+        border-bottom-color: rgba(15,23,42,0.09) !important;
+      }
+      html[data-theme="light"] .post-nav-logo,
+      html[data-theme="light"] .site-nav-logo { color: #0f172a !important; }
+      html[data-theme="light"] .post-nav-back,
+      html[data-theme="light"] .site-nav-back { color: #64748b !important; }
+      html[data-theme="light"] .post-nav-back:hover,
+      html[data-theme="light"] .site-nav-back:hover { color: #4338ca !important; }
+
+      /* ── Light theme: vault-keep privacy ── */
+      html[data-theme="light"] { --bg:#f5f7fa; --surface:#ffffff; --surface2:#f1f5f9; --border:rgba(15,23,42,0.09); --text:#e2e8f0; --text-muted:#334155; --link:#4f46e5; --accent:#4f46e5; }
+      html[data-theme="light"] body { background:#f5f7fa; color:#0f172a; }
+      html[data-theme="light"] header { background:linear-gradient(135deg,#eef2ff 0%,#e0e7ff 100%) !important; border-bottom:1px solid rgba(15,23,42,0.09); }
+      html[data-theme="light"] header h1 { color:#1e1b4b; }
+      html[data-theme="light"] header p.subtitle { color:#334155; }
+      html[data-theme="light"] header .badge { background:rgba(79,70,229,0.1); border-color:rgba(79,70,229,0.22); color:#4338ca; }
+      html[data-theme="light"] .meta-bar { background:#f1f5f9; border-bottom-color:rgba(15,23,42,0.09); color:#334155; }
+      html[data-theme="light"] .tldr { background:#fff; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .tldr h2 { color:#334155; }
+      html[data-theme="light"] .tldr-item .text { color:#334155; }
+      html[data-theme="light"] .tldr-item .text strong { color:#0f172a; }
+      html[data-theme="light"] .tldr-item.yes .icon { background:rgba(13,148,136,0.1); }
+      html[data-theme="light"] .tldr-item.no .icon  { background:rgba(220,38,38,0.08); }
+      html[data-theme="light"] section { background:#fff; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] section h2 { color:#1e1b4b; border-bottom-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] section p { color:#334155; }
+      html[data-theme="light"] section ul, html[data-theme="light"] section ol { color:#334155; }
+      html[data-theme="light"] .data-table th { background:#f1f5f9; color:#1e1b4b; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .data-table td { color:#334155; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .data-table tr:nth-child(even) td { background:#f8fafc; }
+      html[data-theme="light"] .pill.yes  { background:rgba(13,148,136,0.1); color:#0f766e; }
+      html[data-theme="light"] .pill.no   { background:rgba(220,38,38,0.08); color:#b91c1c; }
+      html[data-theme="light"] .pill.anon { background:rgba(79,70,229,0.1); color:#4338ca; }
+      html[data-theme="light"] .highlight-box { background:rgba(79,70,229,0.05); border-left-color:#6366f1; color:#334155; }
+      html[data-theme="light"] .warning-box  { background:rgba(220,38,38,0.05); border-left-color:#ef4444; color:#334155; }
+      html[data-theme="light"] footer { color:#94a3b8; border-top-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] a { color:#4f46e5; }
+    </style>
   <meta name="description" content="Privacy Policy for VaultKeep — your documents stay encrypted on your device. We never receive, store, or transmit your personal documents.">
   <link rel="canonical" href="https://coderealities.com/vault-keep-privacy.html">
 </head>
@@ -543,5 +587,6 @@
   </div>
 </footer>
 
+  <script src="js/theme.js"></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('cr-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'));</script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="VaultKeep — Secure document wallet. Store IDs, passports, and important papers safely on your device.">
@@ -162,5 +164,6 @@
     </div>
   </footer>
 
+  <script src="../js/theme.js"></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('cr-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'));</script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Privacy Policy — Focus Timer · CodeRealities</title>
@@ -87,6 +89,28 @@
         max-width: 760px;
         margin: 0 auto;
       }
+    
+      /* ── Light theme: nav ── */
+      html[data-theme="light"] .post-nav,
+      html[data-theme="light"] .site-top-nav {
+        background: rgba(245,247,250,0.94) !important;
+        border-bottom-color: rgba(15,23,42,0.09) !important;
+      }
+      html[data-theme="light"] .post-nav-logo,
+      html[data-theme="light"] .site-nav-logo { color: #0f172a !important; }
+      html[data-theme="light"] .post-nav-back,
+      html[data-theme="light"] .site-nav-back { color: #64748b !important; }
+      html[data-theme="light"] .post-nav-back:hover,
+      html[data-theme="light"] .site-nav-back:hover { color: #4338ca !important; }
+
+      /* ── Light theme: simple policy ── */
+      html[data-theme="light"] { --bg:#f5f7fa; --surface:#ffffff; --border:rgba(15,23,42,0.09); --text:#0f172a; --text-muted:#334155; --link:#4f46e5; }
+      html[data-theme="light"] body { background:#f5f7fa; color:#0f172a; }
+      html[data-theme="light"] h1 { color:#0f172a; border-bottom-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] h2 { color:#4f46e5; }
+      html[data-theme="light"] p { color:#334155; }
+      html[data-theme="light"] a { color:#4f46e5; }
+      html[data-theme="light"] footer { border-top-color:rgba(15,23,42,0.09); color:#94a3b8; }
     </style>
     <meta name="description" content="Privacy Policy for Focus Timer — how we handle your data in our Pomodoro productivity and team coworking app.">
   <link rel="canonical" href="https://coderealities.com/policy-focus-timer.html">
@@ -173,5 +197,6 @@
     <footer>
       <p>&copy; 2024 Cc Mystery. All rights reserved.</p>
     </footer>
-  </body>
+    <script src="js/theme.js"></script>
+</body>
 </html>

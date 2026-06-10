@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('cr-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'));</script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="CodeRealities developer blog — Flutter, Firebase, and mobile development tutorials in English.">
@@ -202,7 +204,28 @@
     @media (max-width: 400px) {
       .post-grid { grid-template-columns: 1fr; }
     }
-  </style>
+  
+      /* ── Light theme: blog index ── */
+      html[data-theme="light"] { --bg:#f5f7fa; --surface:#0d0d18; --card:rgba(15,23,42,0.03); --border:rgba(15,23,42,0.09); --primary:#4f46e5; --primary-light:#6366f1; --text:#0f172a; --text-muted:#334155; --text-dim:#94a3b8; }
+      html[data-theme="light"] body { background:#f5f7fa; color:#0f172a; }
+      html[data-theme="light"] nav { background:rgba(245,247,250,0.94) !important; border-bottom-color:rgba(15,23,42,0.09) !important; }
+      html[data-theme="light"] .logo { color:#0f172a; }
+      html[data-theme="light"] .nav-home { color:#94a3b8; }
+      html[data-theme="light"] .nav-home:hover { color:#0f172a; }
+      html[data-theme="light"] .lang-toggle { background:rgba(15,23,42,0.04); border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .lang-btn { color:#475569; }
+      html[data-theme="light"] .blog-header { border-bottom-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .post-card { background:#fff; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .post-card:hover { box-shadow:0 12px 36px rgba(0,0,0,0.1); border-color:rgba(15,23,42,0.15); }
+      html[data-theme="light"] .post-img { background:#f1f5f9; }
+      html[data-theme="light"] .post-title { color:#0f172a; }
+      html[data-theme="light"] .cat-title { color:#0f172a; }
+      html[data-theme="light"] .cat-count { background:rgba(15,23,42,0.04); border-color:rgba(15,23,42,0.09); color:#94a3b8; }
+      html[data-theme="light"] .cat-divider { border-top-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] footer { border-top-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .footer-copy, html[data-theme="light"] .footer-links a { color:#94a3b8; }
+      html[data-theme="light"] .footer-links a:hover { color:#0f172a; }
+    </style>
   <link rel="canonical" href="https://coderealities.com/blog/en/index.html">
 </head>
 <body>
@@ -436,5 +459,6 @@
     </div>
   </footer>
 
+  <script src="../../js/theme.js"></script>
 </body>
 </html>

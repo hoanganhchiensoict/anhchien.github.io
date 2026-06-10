@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi">
   <head>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('cr-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'));</script>
+
     <meta charset="UTF-8" />
     <title>Triển khai Base Flutter - Phần 6: Mở rộng</title>
     <meta
@@ -253,6 +255,43 @@
         .container { padding: 12px 0; }
         .content { border-radius: 0; border-left: none; border-right: none; }
       }
+    
+      /* ── Light theme: nav ── */
+      html[data-theme="light"] .post-nav,
+      html[data-theme="light"] .site-top-nav {
+        background: rgba(245,247,250,0.94) !important;
+        border-bottom-color: rgba(15,23,42,0.09) !important;
+      }
+      html[data-theme="light"] .post-nav-logo,
+      html[data-theme="light"] .site-nav-logo { color: #0f172a !important; }
+      html[data-theme="light"] .post-nav-back,
+      html[data-theme="light"] .site-nav-back { color: #64748b !important; }
+      html[data-theme="light"] .post-nav-back:hover,
+      html[data-theme="light"] .site-nav-back:hover { color: #4338ca !important; }
+
+      /* ── Light theme: blog post ── */
+      html[data-theme="light"] { --bg:#f5f7fa; --surface:#ffffff; --surface2:#f1f5f9; --border:rgba(15,23,42,0.09); --text:#0f172a; --text-muted:#334155; --link:#4f46e5; --link-hover:#3730a3; --accent:#4f46e5; }
+      html[data-theme="light"] body { background:var(--bg); color:var(--text); }
+      html[data-theme="light"] h1, html[data-theme="light"] h2 { color:#0f172a; }
+      html[data-theme="light"] h3 { color:#1e293b; }
+      html[data-theme="light"] p { color:#334155; }
+      html[data-theme="light"] ul li { color:#334155; }
+      html[data-theme="light"] .sidebar-left,
+      html[data-theme="light"] .sidebar-right { background:#fff; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .content { background:#fff; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .sidebar-left a,
+      html[data-theme="light"] .sidebar-right a { color:#475569; }
+      html[data-theme="light"] .sidebar-left a:hover,
+      html[data-theme="light"] .sidebar-right a:hover { color:#4338ca; }
+      html[data-theme="light"] td { border-color:rgba(15,23,42,0.09); color:#334155; }
+      html[data-theme="light"] th { border-color:rgba(15,23,42,0.09); background:#f1f5f9; color:#1e293b; }
+      html[data-theme="light"] td:first-child { background:#f8fafc; }
+      html[data-theme="light"] .wp-block-code { background:#f1f5f9; border-color:rgba(79,70,229,0.18); color:#1e293b; }
+      html[data-theme="light"] code { background:rgba(79,70,229,0.08); color:#4338ca; }
+      html[data-theme="light"] .toc-modal { background:#fff; border-color:rgba(15,23,42,0.09); box-shadow:0 8px 32px rgba(0,0,0,0.1); }
+      html[data-theme="light"] .toc-modal a { color:#475569; }
+      html[data-theme="light"] .toc-modal a:hover { color:#4338ca; }
+      html[data-theme="light"] .toc-button { background:#4f46e5; }
     </style>
   </head>
   <body>
@@ -671,5 +710,6 @@ fi</code></pre>
         document.getElementById("tocModal").style.display = "none";
       }
     </script>
-  </body>
+    <script src="../../../js/theme.js"></script>
+</body>
 </html>

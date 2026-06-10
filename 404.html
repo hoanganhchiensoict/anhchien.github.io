@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('cr-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'));</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>404 — Page Not Found · CodeRealities</title>
@@ -109,7 +111,14 @@
     }
 
     .logo span { color: var(--primary-light); }
-  </style>
+  
+      /* ── Light theme: 404 ── */
+      html[data-theme="light"] { --bg:#f5f7fa; --surface:#ffffff; --border:rgba(15,23,42,0.09); --primary:#4f46e5; --primary-light:#6366f1; --text:#0f172a; --text-muted:#334155; --text-dim:#94a3b8; }
+      html[data-theme="light"] body { background:#f5f7fa; color:#0f172a; }
+      html[data-theme="light"] .logo { color:#0f172a; }
+      html[data-theme="light"] h1 { color:#1e293b; }
+      html[data-theme="light"] p { color:#334155; }
+    </style>
 </head>
 <body>
 
@@ -120,5 +129,6 @@
   <p>The page you're looking for doesn't exist or may have been moved.</p>
   <a href="/" class="btn">← Back to Home</a>
 
+  <script src="js/theme.js"></script>
 </body>
 </html>
