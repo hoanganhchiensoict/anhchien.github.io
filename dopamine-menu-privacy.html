@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('cr-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'));</script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy – Dopamine Menu</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07070e;
+      --surface: #0c0c18;
+      --surface2: #111124;
+      --border: rgba(255,255,255,0.08);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --link: #a78bfa;
+      --accent: #7c6cf0;
+      --teal: #0d9488;
+      --danger: #f87171;
+      --radius: 12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+      /* ── site nav ── */
+      .site-top-nav {
+        position: sticky; top: 0; z-index: 200;
+        height: 56px;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 24px;
+        background: rgba(7,7,14,0.92);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+      .site-nav-logo { font-size: 1rem; font-weight: 700; color: #fff; text-decoration: none; letter-spacing: -0.01em; border-bottom: none !important; }
+      .site-nav-logo span { color: #a78bfa; }
+      .site-nav-back { font-size: 0.85rem; color: #94a3b8; text-decoration: none; border-bottom: none !important; transition: color 0.2s; }
+      .site-nav-back:hover { color: #c4b5fd; border-bottom: none !important; }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #17122b 0%, #0a0a18 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 56px 24px 48px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124,108,240,0.12);
+      border: 1px solid rgba(124,108,240,0.25);
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #a78bfa;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+    }
+    header p.subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ── Effective date bar ── */
+    .meta-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ── TL;DR card ── */
+    .tldr {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin: 36px 0 8px;
+    }
+    .tldr h2 {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .tldr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .tldr-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .tldr-item .icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .tldr-item.yes .icon { background: rgba(13,148,136,0.15); }
+    .tldr-item.no  .icon { background: rgba(248,113,113,0.12); }
+    .tldr-item .text { font-size: 13.5px; line-height: 1.45; color: var(--text-muted); }
+    .tldr-item .text strong { display: block; font-weight: 600; color: var(--text); }
+
+    /* ── Sections ── */
+    main { padding: 12px 0 80px; }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 16px;
+    }
+
+    section h2 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: #f1f5f9;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section p { margin-bottom: 14px; color: var(--text-muted); }
+    section p:last-child { margin-bottom: 0; }
+
+    section ul, section ol {
+      padding-left: 20px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    section ul li, section ol li { margin-bottom: 8px; }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .highlight-box {
+      background: rgba(124,108,240,0.07);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 18px 0;
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    .warning-box {
+      background: rgba(248,113,113,0.07);
+      border-left: 3px solid var(--danger);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 18px 0;
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    /* ── Data table ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 18px 0;
+    }
+    .data-table th {
+      background: var(--surface2);
+      color: #f1f5f9;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .data-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .pill.yes  { background: rgba(13,148,136,0.15); color: #2dd4bf; }
+    .pill.no   { background: rgba(248,113,113,0.12); color: #fca5a5; }
+    .pill.anon { background: rgba(124,108,240,0.15); color: #a78bfa; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      font-size: 13px;
+      color: #475569;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--link); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 540px) {
+      section { padding: 22px 18px; }
+      .tldr   { padding: 22px 18px; }
+      .data-table { font-size: 13px; }
+      .data-table th, .data-table td { padding: 8px 10px; }
+    }
+
+      /* ── Light theme: nav ── */
+      html[data-theme="light"] .post-nav,
+      html[data-theme="light"] .site-top-nav {
+        background: rgba(245,247,250,0.94) !important;
+        border-bottom-color: rgba(15,23,42,0.09) !important;
+      }
+      html[data-theme="light"] .post-nav-logo,
+      html[data-theme="light"] .site-nav-logo { color: #0f172a !important; }
+      html[data-theme="light"] .post-nav-back,
+      html[data-theme="light"] .site-nav-back { color: #64748b !important; }
+      html[data-theme="light"] .post-nav-back:hover,
+      html[data-theme="light"] .site-nav-back:hover { color: #4338ca !important; }
+
+      /* ── Light theme: dopamine menu privacy ── */
+      html[data-theme="light"] { --bg:#f5f7fa; --surface:#ffffff; --surface2:#f1f5f9; --border:rgba(15,23,42,0.09); --text:#e2e8f0; --text-muted:#334155; --link:#6d28d9; --accent:#6d28d9; }
+      html[data-theme="light"] body { background:#f5f7fa; color:#0f172a; }
+      html[data-theme="light"] header { background:linear-gradient(135deg,#f3f0ff 0%,#ede9fe 100%) !important; border-bottom:1px solid rgba(15,23,42,0.09); }
+      html[data-theme="light"] header h1 { color:#2e1065; }
+      html[data-theme="light"] header p.subtitle { color:#334155; }
+      html[data-theme="light"] header .badge { background:rgba(109,40,217,0.1); border-color:rgba(109,40,217,0.22); color:#6d28d9; }
+      html[data-theme="light"] .meta-bar { background:#f1f5f9; border-bottom-color:rgba(15,23,42,0.09); color:#334155; }
+      html[data-theme="light"] .tldr { background:#fff; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .tldr h2 { color:#334155; }
+      html[data-theme="light"] .tldr-item .text { color:#334155; }
+      html[data-theme="light"] .tldr-item .text strong { color:#0f172a; }
+      html[data-theme="light"] .tldr-item.yes .icon { background:rgba(13,148,136,0.1); }
+      html[data-theme="light"] .tldr-item.no .icon  { background:rgba(220,38,38,0.08); }
+      html[data-theme="light"] section { background:#fff; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] section h2 { color:#2e1065; border-bottom-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] section p { color:#334155; }
+      html[data-theme="light"] section ul, html[data-theme="light"] section ol { color:#334155; }
+      html[data-theme="light"] .data-table th { background:#f1f5f9; color:#2e1065; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .data-table td { color:#334155; border-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] .data-table tr:nth-child(even) td { background:#f8fafc; }
+      html[data-theme="light"] .pill.yes  { background:rgba(13,148,136,0.1); color:#0f766e; }
+      html[data-theme="light"] .pill.no   { background:rgba(220,38,38,0.08); color:#b91c1c; }
+      html[data-theme="light"] .pill.anon { background:rgba(109,40,217,0.1); color:#6d28d9; }
+      html[data-theme="light"] .highlight-box { background:rgba(109,40,217,0.05); border-left-color:#7c6cf0; color:#334155; }
+      html[data-theme="light"] .warning-box  { background:rgba(220,38,38,0.05); border-left-color:#ef4444; color:#334155; }
+      html[data-theme="light"] footer { color:#94a3b8; border-top-color:rgba(15,23,42,0.09); }
+      html[data-theme="light"] a { color:#6d28d9; }
+    </style>
+  <meta name="description" content="Privacy Policy for Dopamine Menu — your activities and progress stay on your device. We collect only anonymous usage analytics and optional feedback you choose to send.">
+  <link rel="canonical" href="https://coderealities.com/dopamine-menu-privacy.html">
+</head>
+<body>
+  <nav class="site-top-nav">
+    <a href="index.html" class="site-nav-logo">Code<span>Realities</span></a>
+    <a href="apps/dopamine-menu.html" class="site-nav-back">← Dopamine Menu</a>
+  </nav>
+
+<!-- ── Header ────────────────────────────────────────────────────────────── -->
+<header>
+  <div class="badge">🍽️ Privacy Policy</div>
+  <h1>Dopamine Menu Privacy Policy</h1>
+  <p class="subtitle">Your menu, your progress — kept on your device.</p>
+</header>
+
+<div class="meta-bar">
+  <div class="container">
+    Effective date: <strong>August 20, 2026</strong> &nbsp;·&nbsp; Last updated: <strong>August 20, 2026</strong>
+  </div>
+</div>
+
+<!-- ── Main content ───────────────────────────────────────────────────────── -->
+<main>
+  <div class="container">
+
+    <!-- TL;DR -->
+    <div class="tldr">
+      <h2>The short version</h2>
+      <div class="tldr-grid">
+        <div class="tldr-item yes">
+          <div class="icon">📵</div>
+          <div class="text">
+            <strong>No account needed</strong>
+            No email, password, or phone number, ever.
+          </div>
+        </div>
+        <div class="tldr-item yes">
+          <div class="icon">📱</div>
+          <div class="text">
+            <strong>Your activities stay local</strong>
+            Custom items, favorites, and history live only on your device.
+          </div>
+        </div>
+        <div class="tldr-item yes">
+          <div class="icon">📊</div>
+          <div class="text">
+            <strong>Anonymous analytics only</strong>
+            Feature usage counters tied to a random local ID — never your identity.
+          </div>
+        </div>
+        <div class="tldr-item no">
+          <div class="icon">🚫</div>
+          <div class="text">
+            <strong>No ads, no tracking, no sale of data</strong>
+            We don't run ads or sell your data to anyone.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Who we are -->
+    <section id="who">
+      <h2>1. Who We Are</h2>
+      <p>
+        Dopamine Menu is an activity app that helps you pick small, feel-good things to do —
+        organized like a menu of Starters, Mains, Sides, and more — so getting started never
+        feels overwhelming. It is developed and maintained by CodeRealities
+        (<strong>"we"</strong>, <strong>"our"</strong>, or <strong>"us"</strong>).
+      </p>
+      <p>
+        This Privacy Policy explains what information we collect when you use Dopamine Menu,
+        why we collect it, and how we handle it. By installing or using Dopamine Menu you agree
+        to this policy.
+      </p>
+    </section>
+
+    <!-- 2. Data we collect -->
+    <section id="data">
+      <h2>2. What Data We Collect</h2>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Data type</th>
+            <th>Collected?</th>
+            <th>Where it goes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Custom activities, favorites, hidden items, completion history</td>
+            <td><span class="pill no">Never sent off-device</span></td>
+            <td>Stored only in a local database on your device</td>
+          </tr>
+          <tr>
+            <td>App feature usage (viewing an activity, favoriting, hiding, finishing onboarding, screens viewed)</td>
+            <td><span class="pill anon">Anonymous only</span></td>
+            <td>Firebase Analytics — tied to a random local ID, no PII</td>
+          </tr>
+          <tr>
+            <td>Feedback messages (only if you use the "Send Feedback" feature)</td>
+            <td><span class="pill anon">Sent when you choose to</span></td>
+            <td>Firebase Firestore — your message plus app version, platform/OS, language, and the random local ID</td>
+          </tr>
+          <tr>
+            <td>Name, email, or any personal identifier</td>
+            <td><span class="pill no">Not collected</span></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Location</td>
+            <td><span class="pill no">Not collected</span></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Contacts, microphone, camera, photo library</td>
+            <td><span class="pill no">Not accessed</span></td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="highlight-box">
+        <strong>What the "random local ID" means:</strong> When you first open the app, it generates
+        a random identifier on your device — never your email, name, or anything that identifies you.
+        It's used only to group your own anonymous analytics events and, if you choose to submit
+        feedback, to tag that message. It cannot be used to find out who you are.
+      </div>
+    </section>
+
+    <!-- 3. How we use data -->
+    <section id="use">
+      <h2>3. How We Use the Data We Collect</h2>
+      <p>The anonymous analytics data is used solely to:</p>
+      <ul>
+        <li>Understand which parts of the menu are useful so we can improve them.</li>
+        <li>Make informed decisions about future development priorities.</li>
+      </ul>
+      <p>
+        If you submit feedback, we read it to fix bugs, answer your question, or improve the app.
+      </p>
+      <p>
+        We do not use this data for advertising, profiling, or sale to third parties.
+      </p>
+    </section>
+
+    <!-- 4. Local storage -->
+    <section id="local-storage">
+      <h2>4. Local Storage &amp; Your Activity Data</h2>
+      <p>
+        Everything you build in Dopamine Menu — custom activities, favorites, hidden items, tags,
+        and your completion history — is stored in a local database on your device. There is no
+        account and no cloud sync for this data, so it stays with your device and is not visible
+        to us.
+      </p>
+      <p>
+        If you delete the app, this local data is removed along with it. There is no server-side
+        copy for us to delete on your behalf.
+      </p>
+    </section>
+
+    <!-- 5. Third-party services -->
+    <section id="third-party">
+      <h2>5. Third-Party Services</h2>
+      <p>Dopamine Menu uses the following third-party services, both part of Google Firebase:</p>
+      <ul>
+        <li>
+          <strong>Firebase Analytics (Google LLC)</strong> — collects anonymous, aggregated
+          usage events (e.g. an activity was viewed or favorited) tied to a random local ID.
+          No activity content, custom item text, or personally identifiable information is included.
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">
+            Google Privacy Policy ↗
+          </a>
+        </li>
+        <li>
+          <strong>Firebase Firestore (Google LLC)</strong> — used only when you choose to submit
+          feedback through the app. Your message, app version, platform/OS, language, and the
+          random local ID are stored here. Firestore is not used for anything else — your activity
+          data never touches it.
+          <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">
+            Firebase Privacy &amp; Security ↗
+          </a>
+        </li>
+      </ul>
+      <p>
+        We do not use any advertising SDK, crash-reporting SDK, or other analytics service beyond
+        what is listed above.
+      </p>
+    </section>
+
+    <!-- 6. Notifications -->
+    <section id="notifications">
+      <h2>6. Notifications</h2>
+      <p>
+        If you enable reminders, Dopamine Menu schedules a local daily notification directly on
+        your device using your OS's built-in notification system. These reminders are generated
+        and delivered entirely on-device — we do not operate a push notification server, and no
+        notification content is sent to or from us.
+      </p>
+    </section>
+
+    <!-- 7. Data retention & deletion -->
+    <section id="deletion">
+      <h2>7. Data Retention &amp; Deletion</h2>
+      <p>
+        <strong>Your activity data:</strong> Stored only on your device. To remove it, simply
+        delete the app — we have no copy to delete from a server.
+      </p>
+      <p>
+        <strong>Analytics data:</strong> Anonymous aggregate data retained by Firebase Analytics
+        for up to 14 months in accordance with Google's standard retention policy, after which it
+        is automatically deleted.
+      </p>
+      <p>
+        <strong>Feedback messages:</strong> Retained in Firestore so we can review and act on them.
+        If you'd like a feedback message removed, contact us using the details in Section 11 and
+        include enough detail (message text and approximate date sent) for us to locate it — since
+        it is tied only to a random local ID, not your name or email, this may not always be
+        possible.
+      </p>
+    </section>
+
+    <!-- 8. Children -->
+    <section id="children">
+      <h2>8. Children's Privacy</h2>
+      <p>
+        Dopamine Menu is not directed at children under 13 (or the applicable minimum age in your
+        jurisdiction). We do not knowingly collect personal data from children. If you believe a
+        child has provided personal information through the app's feedback feature, please contact
+        us so we can take appropriate action.
+      </p>
+    </section>
+
+    <!-- 9. Your rights -->
+    <section id="rights">
+      <h2>9. Your Rights</h2>
+      <p>
+        Depending on your jurisdiction you may have rights to access, correct, or delete personal
+        data held about you. Because Dopamine Menu collects only anonymous analytics and optional
+        feedback, there is typically no personal data held by us that can be attributed to you
+        individually.
+      </p>
+      <p>
+        If you wish to opt out of analytics collection, you can disable it in your device's app
+        settings or contact us and we will guide you through the available options.
+      </p>
+    </section>
+
+    <!-- 10. Security -->
+    <section id="security">
+      <h2>10. Security</h2>
+      <p>
+        We take reasonable technical and organizational measures to protect the anonymous data
+        that passes through Firebase. However, no system is 100% secure. Because your activity
+        data never leaves your device, the primary protection for that data is your own device's
+        security (passcode, biometrics, disk encryption) — a layer we don't control but that
+        removes the need to trust a server with it.
+      </p>
+    </section>
+
+    <!-- 11. Changes -->
+    <section id="changes">
+      <h2>11. Changes to This Policy</h2>
+      <p>
+        We may update this policy to reflect changes in the app or legal requirements. When we do,
+        we will update the <em>Last updated</em> date at the top of this page. Material changes
+        will be announced through an in-app notice.
+      </p>
+      <div class="warning-box">
+        We will never change this policy in a way that introduces server-side collection of your
+        activity data or custom items without prominent disclosure and your explicit consent.
+      </div>
+    </section>
+
+    <!-- 12. Contact -->
+    <section id="contact">
+      <h2>12. Contact Us</h2>
+      <p>
+        If you have any questions, concerns, or requests regarding this Privacy Policy, please
+        reach out:
+      </p>
+      <ul>
+        <li><strong>App:</strong> Dopamine Menu</li>
+        <li><strong>Email:</strong> <a href="mailto:cc.mystery.198@gmail.com">cc.mystery.198@gmail.com</a></li>
+      </ul>
+      <p>
+        We aim to respond within 5 business days.
+      </p>
+    </section>
+
+  </div><!-- /container -->
+</main>
+
+<!-- ── Footer ────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <p>© 2026 CodeRealities. All rights reserved.</p>
+    <p style="margin-top:6px;">
+      This policy is available at a permanent URL for use in App Store &amp;
+      Google Play listings.
+    </p>
+  </div>
+</footer>
+
+  <script src="js/theme.js"></script>
+</body>
+</html>
